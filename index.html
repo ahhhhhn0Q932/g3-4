@@ -567,6 +567,10 @@ margin-bottom:13px;position:relative;overflow:hidden;padding:14px;
 .issue-tip{font-size:calc(11px * var(--fs));color:#b4a5aa;font-weight:600;line-height:1.6;margin:8px 0 0}
 .issue-board-hd{display:flex;align-items:center;gap:8px;font-size:calc(11.5px * var(--fs));font-weight:800;color:#a3949a;letter-spacing:.6px;margin-bottom:8px;flex-wrap:wrap}
 .issue-board-hd .spacer{flex:1}
+.issue-filter-bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 9px}
+.issue-filter-bar input{flex:1;min-width:150px;font-size:calc(11.5px * var(--fs));padding:6px 9px}
+.issue-filter-bar select{font-size:calc(11.5px * var(--fs));padding:6px 8px;max-width:130px}
+.issue-filter-empty{display:none;font-size:calc(12px * var(--fs));color:#b3a49f;font-weight:600;padding:18px 4px;text-align:center}
 .issue-list{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto;padding-right:3px}
 .issue-item{background:#fffdfa;border:1px solid #f3e7dc;border-radius:14px;padding:11px 12px 10px}
 .issue-item.resolved{background:#fbfbf7;border-color:#ece7da;opacity:.82}
@@ -1661,7 +1665,10 @@ var CHANGELOG = [
 "显示模式作业栏向上占满剩余空间，列表行距进一步收紧，科目标题改用单字（语 / 数 / 英 / 物 / 化 / 地 / 其）。",
 "显示模式恢复“卡片视图 / 列表视图”切换：卡片按科目双列铺满作业栏，沿用历史提交 b7f95aa 的实现并适配新版字号与作业显示规则。",
 "顶部导航栏新增「课表」入口：以表格方式查看本周周一至周六课表，实时套用调课 / 改课记录，可按周切换并高亮今日列。",
-"README.md 同步补齐近期迭代记录（作业日期模式、班级大屏身份、宽屏登录、显示模式优化与本周课表）。"
+"README.md 同步补齐近期迭代记录（作业日期模式、班级大屏身份、宽屏登录、显示模式优化与本周课表）。",
+"反馈同步改为按 id 合并增加：多设备 / 多人提交的新反馈不再被整数组覆盖丢失，回复按 id 取并集，删除用软删除标记同步（需重新运行 supabase-schema.sql）。",
+"反馈清单新增关键词搜索与状态筛选（全部 / 待处理 / 已解决），结果实时过滤。",
+"反馈删除权限收紧：仅反馈作者本人或管理员可删除；删除加二次确认并保留 30 天后自动清理。"
 ]},
 { date:"2026-11-22", ver:"v1.19", title:"开发分栏、反馈中心与稳定性修复", items:[
 "顶部导航新增「开发」分栏：同步设置、维护与反馈集中管理，设置页与工具箱更清爽。",
@@ -2032,6 +2039,18 @@ syncMeta.cloudAt = Number(parsedSyncMeta.cloudAt) || 0;
 function saveSyncMeta(){
 try { window.localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch(e){}
 }
+/* 反馈归属：每台设备一个稳定标识，保存在本机；作者凭此只能删除自己提交的反馈 */
+var DEVICE_KEY = "g3-4_device_id_v1";
+var deviceIdValue = null;
+function deviceId(){
+if(deviceIdValue) return deviceIdValue;
+try{ deviceIdValue = window.localStorage.getItem(DEVICE_KEY) || ""; }catch(e){ deviceIdValue = ""; }
+if(!deviceIdValue){
+deviceIdValue = "dev_" + uid();
+try{ window.localStorage.setItem(DEVICE_KEY, deviceIdValue); }catch(e){}
+}
+return deviceIdValue;
+}
 function fmtSyncTime(ts){
   if(!ts) return "";
   var d = new Date(ts);
@@ -2310,15 +2329,19 @@ if(!it || typeof it !== "object") return;
 if(!it.id) it.id = "issue_" + (i + 1) + "_" + uid();
 it.title = String(it.title || "").trim();
 it.detail = String(it.detail || "").trim();
-it.role = it.role === "admin" ? "admin" : "guest";
+it.role = it.role === "admin" ? "admin" : (it.role === "screen" ? "screen" : "guest");
 it.createdAt = Number(it.createdAt) || Date.now();
 it.resolved = !!it.resolved;
+it.resolvedAt = Number(it.resolvedAt) || 0;
+it.author = it.author ? String(it.author) : "";  /* 提交者设备标识；旧数据可能为空 */
+it.deletedAt = Number(it.deletedAt) || 0;        /* 软删除标记：>0 表示已删除，同步时按 tombstone 处理 */
+it.updatedAt = Number(it.updatedAt) || it.createdAt;
 it.replies = Array.isArray(it.replies) ? it.replies : [];
 it.replies = it.replies.filter(function(r){ return r && typeof r === "object"; });
 it.replies.forEach(function(r, j){
 if(!r.id) r.id = "reply_" + (j + 1) + "_" + uid();
 r.text = String(r.text || "").trim();
-r.role = r.role === "admin" ? "admin" : "guest";
+r.role = r.role === "admin" ? "admin" : (r.role === "screen" ? "screen" : "guest");
 r.at = Number(r.at) || Date.now();
 });
 it.replies = it.replies.filter(function(r){ return !!r.text; });
@@ -2439,6 +2462,41 @@ return "云端备份功能未就绪，请重新运行最新 supabase-schema.sql 
 }
 return s;
 }
+/* 反馈按 id 合并：只增不覆盖，冲突取 updatedAt 较新的一条；软删除(deletedAt)作为墓碑同步 */
+function mergeIssueReplies(a, b){
+var out = [];
+var seen = {};
+[a, b].forEach(function(list){
+(list || []).forEach(function(r){
+if(!r || !r.id || seen[r.id]) return;
+seen[r.id] = 1;
+out.push(JSON.parse(JSON.stringify(r)));
+});
+});
+out.sort(function(x, y){ return (Number(x.at) || 0) - (Number(y.at) || 0); });
+return out;
+}
+function mergeIssues(local, incoming){
+var map = {};
+(local || []).concat(incoming || []).forEach(function(it){
+if(!it || !it.id) return;
+var prev = map[it.id];
+if(!prev){ map[it.id] = JSON.parse(JSON.stringify(it)); return; }
+var pt = Number(prev.updatedAt) || Number(prev.createdAt) || 0;
+var nt = Number(it.updatedAt) || Number(it.createdAt) || 0;
+var win = nt > pt ? it : prev;
+var merged = JSON.parse(JSON.stringify(win));
+/* 回复取并集，避免任何一端的新回复被整条覆盖丢失 */
+merged.replies = mergeIssueReplies(prev.replies, it.replies);
+/* 解决状态取较新一条；若两端状态不同，已解决优先需管理员再次打开，保守取 updatedAt 较新者 */
+merged.deletedAt = Math.max(Number(prev.deletedAt) || 0, Number(it.deletedAt) || 0);
+merged.updatedAt = Math.max(pt, nt);
+map[it.id] = merged;
+});
+var out = Object.keys(map).map(function(k){ return map[k]; });
+out.sort(function(a, b){ return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+return out;
+}
 function cloudApplyPayload(payload, rev){
 if(!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
 var prevIssues = Array.isArray(store.issues) ? store.issues : [];
@@ -2448,8 +2506,9 @@ store = normalize(payload);
 if(store.settings) delete store.settings.display;
 loadUiPrefs();
 applyUiPrefs();
-/* 旧版 SQL 还不认识 issues；不要把本机刚提交的反馈覆盖掉 */
-if(!Array.isArray(payload.issues) && prevIssues.length) store.issues = prevIssues;
+/* 反馈按 id 合并：新反馈增加进来，旧反馈不会被整数组覆盖；旧版 SQL 没有 issues 时保留本机 */
+store.issues = mergeIssues(prevIssues, Array.isArray(payload.issues) ? payload.issues : []);
+store.issues = normalize({ settings:{}, issues:store.issues }).issues;
 /* 管理员密码只保存在本机，云端载荷不含密码 */
 if(prevPwd && store.settings) store.settings.adminPassword = prevPwd;
 else if(store.settings) delete store.settings.adminPassword;
@@ -4997,6 +5056,12 @@ return '<div class="issue-reply"><span class="who">'+esc(issueRoleText(r.role))+
 + esc(r.text)
 + '<span class="when">'+esc(issueTime(r.at))+'</span></div>';
 }
+/* 反馈搜索/筛选状态（仅 UI 状态，不需要进 store） */
+var issueQuery = "";
+var issueFilterStatus = "all";
+function issueCanDelete(it){
+return isAdmin() || (!!it.author && it.author === deviceId());
+}
 function issueRowHtml(it){
 var admin = isAdmin();
 var done = !!it.resolved;
@@ -5004,6 +5069,9 @@ var replies = (it.replies || []).map(issueReplyHtml).join("");
 var check = admin
 ? '<button class="issue-check'+(done?' on':'')+'" data-act="toggleIssue" data-id="'+esc(it.id)+'" title="'+(done?'重新打开':'勾选解决')+'" aria-label="'+(done?'重新打开':'勾选解决')+'">'+(done?'✓':'')+'</button>'
 : '<span class="issue-check'+(done?' on':'')+'" title="'+(done?'已解决':'待处理')+'">'+(done?'✓':'')+'</span>';
+var delBtn = issueCanDelete(it)
+? '<button class="hw-del issue-del" data-act="delIssue" data-id="'+esc(it.id)+'" title="'+(admin?'删除反馈':'删除我的反馈')+'">✕</button>'
+: '';
 return '<div class="issue-item'+(done?' resolved':'')+'">'
 + '<div class="issue-top">'+check
 +   '<div class="issue-head">'
@@ -5011,7 +5079,7 @@ return '<div class="issue-item'+(done?' resolved':'')+'">'
 +     '<div class="issue-sub"><span class="issue-status'+(done?' done':'')+'">'+(done?'已解决':'待处理')+'</span>'
 +       '<span>'+esc(issueRoleText(it.role))+'提交</span><span>·</span><span>'+esc(issueTime(it.createdAt))+'</span></div>'
 +   '</div>'
-+   '<button class="hw-del issue-del" data-act="delIssue" data-id="'+esc(it.id)+'" title="删除反馈">✕</button>'
++   delBtn
 + '</div>'
 + (it.detail ? '<p class="issue-detail">'+esc(it.detail)+'</p>' : '')
 + (replies ? '<div class="issue-replies">'+replies+'</div>' : '')
@@ -5021,22 +5089,37 @@ return '<div class="issue-item'+(done?' resolved':'')+'">'
 + '</div>';
 }
 function issueBoardHtml(){
-var open = store.issues.filter(function(it){ return !it.resolved; }).sort(function(a,b){ return b.createdAt - a.createdAt; });
-var done = store.issues.filter(function(it){ return it.resolved; }).sort(function(a,b){ return b.createdAt - a.createdAt; });
+/* 软删除的墓碑不显示；按关键词 + 状态筛选 */
+var q = String(issueQuery || "").trim().toLowerCase();
+var list = store.issues.filter(function(it){
+if(!it || Number(it.deletedAt) > 0) return false;
+if(issueFilterStatus === "open" && it.resolved) return false;
+if(issueFilterStatus === "done" && !it.resolved) return false;
+if(q){
+var hay = String(it.title || "") + " " + String(it.detail || "") + " " + (it.replies || []).map(function(r){ return String(r.text || ""); }).join(" ");
+if(hay.toLowerCase().indexOf(q) < 0) return false;
+}
+return true;
+}).sort(function(a,b){ return (Number(b.createdAt)||0) - (Number(a.createdAt)||0); });
+var open = list.filter(function(it){ return !it.resolved; });
+var done = list.filter(function(it){ return it.resolved; });
 var rows = open.map(issueRowHtml).join("");
 if(done.length) rows += '<div class="issue-divider">已解决 '+done.length+' 条</div>' + done.map(issueRowHtml).join("");
-if(!rows) rows = '<div class="issue-empty">还没有反馈，先在左边提交一条吧。</div>';
+if(!rows) rows = '<div class="issue-filter-empty" id="issueFilterEmpty">没有符合条件的反馈，试试调整搜索词或筛选条件。</div>';
 return '<div class="issue-list" id="issueList">'+rows+'</div>';
 }
 function addIssue(){
+purgeDeletedIssues();
 var titleEl = $("issueTitle"), detailEl = $("issueText");
 if(!titleEl) return;
 var title = String(titleEl.value || "").trim().slice(0, 80);
 if(!title){ toast("先写一句反馈标题", "📮"); titleEl.focus(); return; }
 var detail = detailEl ? String(detailEl.value || "").trim().slice(0, 1000) : "";
+var now = Date.now();
 store.issues.unshift({
 id:uid(), title:title, detail:detail,
-role:isAdmin()?"admin":"guest", createdAt:Date.now(),
+role:isAdmin()?"admin":"guest", createdAt:now, updatedAt:now,
+author:deviceId(), deletedAt:0,
 resolved:false, resolvedAt:0, replies:[]
 });
 commit();
@@ -5048,10 +5131,23 @@ function delIssue(id){
 var hit = null;
 store.issues.forEach(function(it){ if(it.id === id) hit = it; });
 if(!hit) return;
-store.issues = store.issues.filter(function(it){ return it.id !== id; });
+/* 仅作者本人或管理员可删；软删除保留墓碑用于跨设备合并 */
+if(!issueCanDelete(hit)){ toast("只能删除自己提交的反馈，或由管理员删除", "🔒"); return; }
+if(!window.confirm("确定要删除这条反馈吗？删除后本机不再显示。")) return;
+var now = Date.now();
+hit.deletedAt = now;
+hit.updatedAt = now;
 commit();
 renderPage();
 toast("已删除反馈", "🗑️");
+}
+/* 清理 30 天前的软删除墓碑，避免无限增长（仅管理员在提交反馈时顺带执行） */
+function purgeDeletedIssues(){
+if(!isAdmin()) return;
+var cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+var before = store.issues.length;
+store.issues = store.issues.filter(function(it){ return !(Number(it.deletedAt) > 0 && Number(it.deletedAt) < cutoff); });
+if(store.issues.length !== before) commit();
 }
 function toggleIssue(id){
 if(!isAdmin()){ toast("仅管理员可以勾选解决", "🔒"); return; }
@@ -5453,8 +5549,9 @@ return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</d
 /* ================= 开发 ================= */
 function renderDev(){
 var canSet = canEdit("settings");
-var issueOpen = store.issues.filter(function(it){ return !it.resolved; }).length;
-var issueDone = store.issues.length - issueOpen;
+var liveIssues = store.issues.filter(function(it){ return !(Number(it.deletedAt) > 0); });
+var issueOpen = liveIssues.filter(function(it){ return !it.resolved; }).length;
+var issueDone = liveIssues.length - issueOpen;
 var cloudDot = "off", cloudText = "未启用";
 if(CLOUD_ON){
 if(cloudLastError){ cloudDot = "err"; cloudText = "异常"; }
@@ -5534,10 +5631,18 @@ var issueCard = '<section class="card issue-card">'
 +     '<label class="fl" style="margin-top:8px">详细说明（选填）</label>'
 +     '<textarea id="issueText" maxlength="1000" placeholder="补充复现步骤、期望结果等…"></textarea>'
 +     '<button class="btn" data-act="addIssue">＋ 提交反馈</button>'
-+     '<p class="issue-tip">所有人都可以提交和删除；管理员可以回复，并勾选解决。</p>'
++     '<p class="issue-tip">所有人都可以提交；仅管理员或反馈作者本人可删除，管理员可回复并勾选解决。</p>'
 +   '</div>'
 +   '<div>'
 +     '<div class="issue-board-hd"><span>反馈清单</span><span class="spacer"></span><span>待处理 '+issueOpen+' · 已解决 '+issueDone+'</span></div>'
++     '<div class="issue-filter-bar">'
++       '<input type="text" id="issueQuery" maxlength="80" placeholder="搜索标题、内容或回复…" value="'+esc(issueQuery)+'">'
++       '<select id="issueFilter" title="按状态筛选">'
++         '<option value="all"'+(issueFilterStatus==="all"?' selected':'')+'>全部状态</option>'
++         '<option value="open"'+(issueFilterStatus==="open"?' selected':'')+'>待处理</option>'
++         '<option value="done"'+(issueFilterStatus==="done"?' selected':'')+'>已解决</option>'
++       '</select>'
++     '</div>'
 +     issueBoardHtml()
 +   '</div>'
 + '</div>'
@@ -5769,6 +5874,20 @@ if(qt) qt.addEventListener("keydown", onQuoteEnter);
 if(qb) qb.addEventListener("keydown", onQuoteEnter);
 }
 if(r === "dev"){
+/* 反馈搜索/筛选：只重绘列表容器，保留搜索框焦点与输入 */
+var iq = $("issueQuery"), iff = $("issueFilter");
+var refreshIssueList = function(){
+var box = $("issueList");
+if(box) box.outerHTML = issueBoardHtml();
+};
+if(iq) iq.addEventListener("input", function(){
+issueQuery = this.value;
+refreshIssueList();
+});
+if(iff) iff.addEventListener("change", function(){
+issueFilterStatus = this.value === "open" || this.value === "done" ? this.value : "all";
+refreshIssueList();
+});
 /* 反馈：标题回车提交，说明里 Ctrl+Enter 提交，回复框回车发送 */
 var itTitle = $("issueTitle"), itText = $("issueText");
 if(itTitle) itTitle.addEventListener("keydown", function(e){
