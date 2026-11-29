@@ -1,7 +1,6 @@
 -- 班级管理系统 · Supabase 云端同步初始化脚本
 -- 在 Supabase Dashboard -> SQL Editor 中整段粘贴并 Run 一次即可。
 -- 默认管理员密码仍是 123；登录后在「设置」里修改。
--- v1.20：反馈改为按 id 合并（多端新增不丢失、删除用墓碑同步），需重新整段运行本脚本。
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -59,68 +58,8 @@ as $$
   );
 $$;
 
--- 5) 反馈按 id 合并助手
---    并集去重；同一 id 取 updatedAt（或 createdAt）较新的一条；
---    replies 按 id 取并集；deletedAt 取最大值（软删除墓碑优先）；按 createdAt 倒序。
-create or replace function public.merge_issues_jsonb(p_cur jsonb, p_incoming jsonb)
-returns jsonb
-language sql
-immutable
-set search_path = public, extensions, pg_temp
-as $$
-  with all_issues as (
-    select value as it from jsonb_array_elements(
-      case when jsonb_typeof(p_cur) = 'array' then p_cur else '[]'::jsonb end
-    )
-    union all
-    select value as it from jsonb_array_elements(
-      case when jsonb_typeof(p_incoming) = 'array' then p_incoming else '[]'::jsonb end
-    )
-  ),
-  valid as (
-    select it from all_issues
-    where jsonb_typeof(it) = 'object' and it ->> 'id' is not null and it ->> 'id' <> ''
-  ),
-  keyed as (
-    select it ->> 'id' as id, it from valid
-  ),
-  replies_union as (
-    select r.id, jsonb_agg(r.it order by coalesce((r.it ->> 'at')::bigint, 0)) as replies
-    from (
-      select distinct on (k.id, rr.it ->> 'id') k.id as id, rr.it as it
-      from keyed k
-      cross join lateral jsonb_array_elements(coalesce(k.it -> 'replies', '[]'::jsonb)) rr(it)
-      where jsonb_typeof(rr.it) = 'object' and rr.it ->> 'id' is not null
-      order by k.id, rr.it ->> 'id', coalesce((rr.it ->> 'at')::bigint, 0) desc
-    ) r
-    group by r.id
-  ),
-  grouped as (
-    select
-      k.id,
-      (select k2.it from keyed k2 where k2.id = k.id
-        order by coalesce((k2.it ->> 'updatedAt')::bigint, coalesce((k2.it ->> 'createdAt')::bigint, 0)) desc
-        limit 1) as winner,
-      coalesce(max(coalesce((k.it ->> 'deletedAt')::bigint, 0)), 0) as del_at
-    from keyed k
-    group by k.id
-  )
-  select coalesce(
-    jsonb_agg(
-      jsonb_set(
-        jsonb_set(g.winner, '{deletedAt}', to_jsonb(g.del_at), true),
-        '{replies}', coalesce(ru.replies, jsonb_build_array()), true
-      )
-      order by coalesce((g.winner ->> 'createdAt')::bigint, 0) desc
-    ),
-    '[]'::jsonb
-  )
-  from grouped g
-  left join replies_union ru on ru.id = g.id;
-$$;
-
--- 6) 保存数据
---    role = admin：整份数据覆盖；反馈 issues 始终与云端按 id 合并，避免覆盖他人反馈
+-- 5) 保存数据
+--    role = admin：整份数据覆盖；只有确实改了请假/留言时才覆盖这两个数组
 --    role = guest：只允许改 leaves / messages / issues，其余字段原样保留
 create or replace function public.save_state(
   pwd text,
@@ -170,11 +109,6 @@ begin
         || jsonb_build_object('leaves', coalesce(cur -> 'leaves', '[]'::jsonb))
         || jsonb_build_object('messages', coalesce(cur -> 'messages', '[]'::jsonb));
     end if;
-
-    -- 反馈始终按 id 合并，管理员整份上传也不会抹掉云端已有的反馈
-    merged := merged || jsonb_build_object(
-      'issues', public.merge_issues_jsonb(coalesce(cur -> 'issues', '[]'::jsonb), coalesce(data -> 'issues', '[]'::jsonb))
-    );
   else
     if jsonb_typeof(data -> 'leaves') = 'array' then
       leaves_val := data -> 'leaves';
@@ -188,9 +122,10 @@ begin
       messages_val := coalesce(cur -> 'messages', '[]'::jsonb);
     end if;
 
-    -- Issue 看板是共享反馈：按 id 合并（新增保留、删除用墓碑），不再整数组覆盖。
+    -- Issue 看板是共享待办：访客也可以新增和删除，因此直接采用客户端数组；
+    -- 旧客户端没有 issues 字段时保留云端现状。
     if jsonb_typeof(data -> 'issues') = 'array' then
-      issues_val := public.merge_issues_jsonb(coalesce(cur -> 'issues', '[]'::jsonb), data -> 'issues');
+      issues_val := data -> 'issues';
     else
       issues_val := coalesce(cur -> 'issues', '[]'::jsonb);
     end if;
