@@ -1051,12 +1051,12 @@ display:flex;align-items:center;gap:8px;max-width:86vw;
 .exam-num{font-size:calc(44px * var(--fs))}
 }
 body{--fs:var(--fs-base)}
-body.board-display{--fs:calc(var(--fs-base) * var(--dfs))}
+body.board-display{--fs:calc(var(--fs-base) * var(--dfs) * var(--afs,1))}
 /* ===== 显示模式：16:9 单屏、请假置顶、隐藏月历 ===== */
 body.board-display{overflow:hidden}
 body.board-display .shell{padding:8px 18px 10px;max-width:none}
 body.board-display .board-grid{
-height:calc(100vh - 68px);margin-top:46px;
+height:calc(100vh - 26px);margin-top:6px;
 grid-template-columns:minmax(0,1fr) 300px;
 grid-template-rows:auto minmax(0,1fr);
 grid-template-areas:"hw leave" "hw remind";
@@ -1077,10 +1077,10 @@ body.board-display .area-hw>.card-hd{margin-bottom:4px;flex:none}
 body.board-display #hwArea{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:0 6px 0 0}
 body.board-display .hw-cols{display:block}
 body.board-display .hw-col{display:block}
-body.board-display .subj-group{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:1px 0 5px;margin:0 0 4px;border:0;break-inside:avoid}
-body.board-display .subj-chip{font-size:calc(14px * var(--fs));padding:5px 3px;border-radius:8px}
-body.board-display .hw-item{background:none!important;border:0!important;box-shadow:none!important;padding:3px 8px 3px 12px!important;margin:0!important;border-radius:0!important;gap:8px;min-height:0;white-space:nowrap}
-body.board-display .hw-title,body.board-display .hw-title-input{font-size:calc(15px * var(--fs));line-height:1.5;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.board-display .subj-group{grid-template-columns:40px minmax(0,1fr);gap:8px;padding:0 0 2px;margin:0 0 2px;border:0;break-inside:avoid}
+body.board-display .subj-chip{font-size:calc(15px * var(--fs));padding:2px 2px;border-radius:8px}
+body.board-display .hw-item{background:none!important;border:0!important;box-shadow:none!important;padding:1px 8px 1px 12px!important;margin:0!important;border-radius:0!important;gap:8px;min-height:0;white-space:nowrap}
+body.board-display .hw-title,body.board-display .hw-title-input{font-size:calc(15px * var(--fs));line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.board-display .hw-body{min-width:0;flex:1;overflow:hidden;padding-left:2px}
 body.board-display .hw-title-input{background:transparent;padding:2px 0;border:0;margin-left:0;width:100%;line-height:1.6}
 body.board-display .hw-meta{gap:5px}
@@ -1091,6 +1091,11 @@ body.board-display .area-leave .mini-empty{margin-top:2px}
 body.board-display .area-remind .remind-list{max-height:none;flex:1;min-height:0;overflow-y:auto;margin-top:8px}
 body.board-display .board-tools{position:fixed;z-index:60;right:18px;top:10px;display:flex;gap:7px;align-items:center}
 body.board-display .board-exit{position:static}
+/* 显示模式卡片视图：占满作业栏并沿高度滚动；16:9 下单列排布 */
+body.board-display #hwArea.hw-cards{overflow-x:hidden;overflow-y:auto}
+body.board-display #hwArea.hw-cards .hw-card-grid{grid-template-columns:1fr;gap:8px}
+body.board-display #hwArea.hw-cards .hw-card{padding:8px 10px 7px}
+body.board-display #hwArea.hw-cards .hw-card-hd{margin-bottom:4px;padding-bottom:4px}
 body.theme-warm{--t-accent:#ff8f7a;--t-soft:#ffe4d4;--t-bg:#fff7ef}
 body.theme-mint{--t-accent:#52b9a4;--t-soft:#dff4ee;--t-bg:#f3fbf8}
 body.theme-sky{--t-accent:#5b9fe0;--t-soft:#e2f0ff;--t-bg:#f4f9ff}
@@ -1637,7 +1642,10 @@ var CHANGELOG = [
 "切换只影响今日总览与显示模式的作业显示，不改变每日提醒的截止计算方式。",
 "首页新增“班级大屏”身份，默认在访客权限上增加作业、请假与调课修改权限；管理员可在设置页单独配置大屏权限。",
 "管理员可开关班级大屏密码准入并设置进入密码，默认关闭密码准入；登录页可勾选“记住登录”，仅在本设备保存身份（不保存密码）。",
-"16:9 等宽屏下登录卡片横向铺开，访客 / 管理员 / 班级大屏三个身份卡片改为并排显示。"
+"16:9 等宽屏下登录卡片横向铺开，访客 / 管理员 / 班级大屏三个身份卡片改为并排显示。",
+"显示模式字号调节范围扩大到 60%–220%，新增“字号自适应”：16:9 非全屏下自动选用不滚动即可看全作业的最大字号。",
+"显示模式作业栏向上占满剩余空间，列表行距进一步收紧，科目标题改用单字（语 / 数 / 英 / 物 / 化 / 地 / 其）。",
+"显示模式恢复“卡片视图 / 列表视图”切换：卡片按科目单列铺满作业栏，沿用历史提交 b7f95aa 的实现并适配新版字号与作业显示规则。"
 ]},
 { date:"2026-11-22", ver:"v1.19", title:"开发分栏、反馈中心与稳定性修复", items:[
 "顶部导航新增「开发」分栏：同步设置、维护与反馈集中管理，设置页与工具箱更清爽。",
@@ -1954,6 +1962,10 @@ function subjectColor(name){
 for(var i=0;i<SUBJECTS.length;i++) if(SUBJECTS[i].name===name) return SUBJECTS[i].c;
 return "#ffb89a";
 }
+function subjectShort(sub){
+var map = { "语文":"语", "数学":"数", "英语":"英", "物理":"物", "化学":"化", "地理":"地", "其他":"其" };
+return map[sub] || String(sub || "").charAt(0) || "其";
+}
 function dateLabel(s){
 var d = parseDate(s);
 if(!d) return s || "";
@@ -2086,7 +2098,7 @@ localBackupRetry = setTimeout(function(){ localBackupRetry = null; pushLocalBack
 }
 /* 本地显示偏好：字号、显示模式字号、自动滚动 */
 /* 显示设置仅保存在本机，不随 settings 同步 */
-var DEFAULT_UI_PREFS = { theme:"warm", fontScale:1, displayFontScale:1, scrollOn:false, scrollSpeed:24 };
+var DEFAULT_UI_PREFS = { theme:"warm", fontScale:1, displayFontScale:1, displayAutoFit:true, scrollOn:false, scrollSpeed:24 };
 var UI_THEMES = [
 { key:"warm", name:"暖橙" },
 { key:"mint", name:"薄荷" },
@@ -2100,8 +2112,9 @@ function normalizeUiPrefs(p){
 p = p && typeof p === "object" ? p : {};
 var out = Object.assign({}, DEFAULT_UI_PREFS);
 out.theme = UI_THEMES.some(function(t){ return t.key === p.theme; }) ? p.theme : "warm";
-out.fontScale = Math.min(1.4, Math.max(0.8, Number(p.fontScale) || 1));
-out.displayFontScale = Math.min(1.6, Math.max(0.8, Number(p.displayFontScale) || 1));
+out.fontScale = Math.min(2.2, Math.max(0.6, Number(p.fontScale) || 1));
+out.displayFontScale = Math.min(2.2, Math.max(0.6, Number(p.displayFontScale) || 1));
+out.displayAutoFit = p.displayAutoFit === undefined ? true : !!p.displayAutoFit;
 out.scrollOn = !!p.scrollOn;
 out.scrollSpeed = Math.min(100, Math.max(4, Number(p.scrollSpeed) || 24));
 return out;
@@ -2128,6 +2141,7 @@ function applyUiPrefs(){
 try {
 document.documentElement.style.setProperty("--fs-base", String(uiPrefs.fontScale));
 document.documentElement.style.setProperty("--dfs", String(uiPrefs.displayFontScale));
+document.body.classList.toggle("display-auto-fit", !!uiPrefs.displayAutoFit);
 document.body.classList.remove("theme-warm","theme-mint","theme-sky","theme-rose","theme-violet");
 document.body.classList.add("theme-" + (uiPrefs.theme || "warm"));
 } catch(e){}
@@ -2147,6 +2161,38 @@ syncPrefs.strategy = ["smart","local","cloud"].indexOf(parsedSyncPrefs.strategy)
 } catch(e){}
 function saveSyncPrefs(){
 try { window.localStorage.setItem(SYNC_PREFS_KEY, JSON.stringify(syncPrefs)); } catch(e){}
+}
+/* 显示模式字号自适应：16:9 宽屏下自动选用“不滚动即可看全作业”的最大字号 */
+var autoFitTimer = null;
+function applyDisplayAutoFit(){
+  var root = document.documentElement;
+  var body = document.body;
+  if(!root || !body) return;
+  if(!body.classList.contains("board-display") || !uiPrefs.displayAutoFit || window.innerWidth <= 1080){
+    root.style.setProperty("--afs","1");
+    return;
+  }
+  var area = $("hwArea");
+  if(!area){ root.style.setProperty("--afs","1"); return; }
+  var fits = function(){ return area.scrollHeight <= area.clientHeight + 2; };
+  var lo = 0.6, hi = 2.2, i, mid;
+  root.style.setProperty("--afs", String(lo));
+  void area.scrollHeight;
+  if(!fits()){
+    root.style.setProperty("--afs","0.6");
+    return;
+  }
+  for(i = 0; i < 9; i++){
+    mid = (lo + hi) / 2;
+    root.style.setProperty("--afs", String(mid));
+    void area.scrollHeight;
+    if(fits()) lo = mid; else hi = mid;
+  }
+  root.style.setProperty("--afs", String(Math.floor(lo * 100) / 100));
+}
+function scheduleDisplayAutoFit(){
+  if(autoFitTimer) clearTimeout(autoFitTimer);
+  autoFitTimer = setTimeout(function(){ autoFitTimer = null; applyDisplayAutoFit(); }, 120);
 }
 /* 显示模式下，对超出可视区域的栏目循环滚动 */
 var autoScrollTimer = null;
@@ -4019,7 +4065,7 @@ function renderHwHistory(dateStr){
     var list = groups[sub];
     if(!list || !list.length) return;
     html += '<div class="subj-group" style="--c:'+subjectColor(sub)+'">'
-      + '<div class="subj-chip">'+esc(sub)+'</div>'
+      + subjChipHtml(sub)
       + '<div class="subj-main">';
     list.forEach(function(hw){ html += hwItemHtml(hw, { editable:false }); });
     html += '</div></div>';
@@ -4074,6 +4120,9 @@ return '<div class="hw-add-panel" data-sub="'+esc(sub)+'">'
 + '</div>'
 + '</div>';
 }
+function subjChipHtml(sub){
+return '<div class="subj-chip">'+esc(boardDisplay ? subjectShort(sub) : sub)+'</div>';
+}
 function renderHwArea(){
 var today = todayStr();
 var editable = canEdit("homework");
@@ -4097,7 +4146,7 @@ var list = groups[sub] || [];
 if(boardDisplay && !list.length) return;
 var color = subjectColor(sub);
 var block = '<div class="subj-group" style="--c:'+color+'">'
-+ '<div class="subj-chip">'+esc(sub)+'</div>'
++ subjChipHtml(sub)
 + '<div class="subj-main">';
 list.forEach(function(hw){ block += hwItemHtml(hw, { editable:editable }); });
 if(editable && hwAddSubject === sub){
@@ -4131,7 +4180,7 @@ subjects.forEach(function(sub){
 var list = groups[sub] || [];
 if(!list.length) return;
 html += '<section class="hw-card" style="--c:'+subjectColor(sub)+'">'
-+ '<div class="hw-card-hd"><span class="hw-card-sub">'+esc(sub)+'</span>'
++ '<div class="hw-card-hd"><span class="hw-card-sub">'+esc(subjectShort(sub))+'</span>'
 + '<span class="hw-card-cnt">'+list.length+' 项作业</span></div>'
 + '<div class="hw-card-body">';
 list.forEach(function(hw){ html += hwItemHtml(hw, { editable:editable }); });
@@ -4255,13 +4304,17 @@ var headHtml = '<div class="page-hd">'
 + '</div>';
 var toolsHtml = '<div class="board-tools">'
 + (!isToday ? '<button class="btn ghost tiny" data-act="boardToday">← 回到今天</button>' : '')
++ '<button class="board-tool-btn" data-act="toggleBoardHwLayout">'
++ (boardHwLayout === "cards" ? '☰ 列表视图' : '▦ 卡片视图') + '</button>'
 + '<button class="board-exit" data-act="toggleBoardDisplay">✕ 退出显示模式</button>'
 + '</div>';
 return (boardDisplay ? toolsHtml : headHtml)
 + '<div class="board-grid">'
 +   '<section class="card area-hw">'
 +     '<div class="card-hd"><div class="ico blue">📚</div><h2>每日作业</h2><span class="sub">'+(isToday?(canHw?"按科目分组":"按科目分组 · 只读"):"历史记录 · 只读")+'</span></div>'
-+     '<div id="hwArea"'+(boardDisplay?' class="hw-list"':'')+'>'+(isToday? renderHwArea(): renderHwHistory(vd))+'</div>'
++     '<div id="hwArea"'+(boardDisplay?' class="'+(boardHwLayout==="cards"?"hw-cards":"hw-list")+'"':'')+'>'+(isToday
+        ? (boardDisplay && boardHwLayout === "cards" ? renderHwCards() : renderHwArea())
+        : renderHwHistory(vd))+'</div>'
 +     (isToday && !boardDisplay ? '<div class="hw-weekend-note">📌 周末作业请标注好'+(homeworkMode()==="submit"?"提交日期":"截止日期")+'</div>' : '')
 +   '</section>'
 +   renderBoardCalendar()
@@ -5317,17 +5370,18 @@ var displayCard = '<section class="card" style="margin-top:16px">'
 +       '<select id="themeSel" style="flex:1">'+UI_THEMES.map(function(t){ return '<option value="'+t.key+'"'+(uiPrefs.theme===t.key?' selected':'')+'>'+t.name+'</option>'; }).join("")+'</select>'
 +       '<span class="pref-val" id="themeVal">'+esc((UI_THEMES.filter(function(t){return t.key===uiPrefs.theme;})[0]||UI_THEMES[0]).name)+'</span></div></div>'
 +     '<div class="pref-row"><label>全局字号</label><div class="pref-line">'
-+       '<input type="range" id="fontScale" min="0.8" max="1.4" step="0.05" value="'+uiPrefs.fontScale+'">'
++       '<input type="range" id="fontScale" min="0.6" max="2.2" step="0.05" value="'+uiPrefs.fontScale+'">'
 +       '<span class="pref-val" id="fontScaleVal">'+Math.round(uiPrefs.fontScale*100)+'%</span></div></div>'
 +     '<div class="pref-row"><label>显示模式字号</label><div class="pref-line">'
-+       '<input type="range" id="displayFontScale" min="0.8" max="1.6" step="0.05" value="'+uiPrefs.displayFontScale+'">'
++       '<input type="range" id="displayFontScale" min="0.6" max="2.2" step="0.05" value="'+uiPrefs.displayFontScale+'">'
 +       '<span class="pref-val" id="displayFontScaleVal">'+Math.round(uiPrefs.displayFontScale*100)+'%</span></div></div>'
++     '<div class="pref-row"><label>显示模式字号自适应</label><label class="pref-check"><input type="checkbox" id="displayAutoFit"'+(uiPrefs.displayAutoFit?' checked':'')+'> 自动选用单屏最大可读字号</label></div>'
 +     '<div class="pref-row"><label>显示模式滚动</label><label class="pref-check"><input type="checkbox" id="scrollOn"'+(uiPrefs.scrollOn?' checked':'')+'> 自动循环滚动</label></div>'
 +     '<div class="pref-row"><label>滚动速度</label><div class="pref-line">'
 +       '<input type="range" id="scrollSpeed" min="4" max="100" step="2" value="'+uiPrefs.scrollSpeed+'">'
 +       '<span class="pref-val" id="scrollSpeedVal">'+uiPrefs.scrollSpeed+' px/s</span></div></div>'
 +   '</div>'
-+   '<p class="pref-note">显示模式字号只在「今日总览 · 显示模式」生效。自动滚动用于内容超出单屏的栏目。数据备份与云同步已移至「开发」分栏。</p>'
++   '<p class="pref-note">显示模式字号只在「今日总览 · 显示模式」生效；开启自适应后会在 16:9 非全屏下自动选用“不滚动即可看全作业”的最大字号。自动滚动用于内容超出单屏的栏目。数据备份与云同步已移至「开发」分栏。</p>'
 + '</section>';
 return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</div><div><h1>设置</h1><p>'+(canSet?"班级信息、档案与权限":(canStudents?roleLabel()+" · 可修改学生档案":roleLabel()+" · 设置只读"))+'</p></div></div>'
 + note
@@ -5544,6 +5598,7 @@ box.innerHTML = html;
 restoreDrafts();
 if(r === "home") updateHomeClock();
 document.body.classList.toggle("board-display", r === "board" && boardDisplay);
+if(r === "board" && boardDisplay) applyDisplayAutoFit(); else document.documentElement.style.setProperty("--afs","1");
 setActiveNav(r);
 renderTop();
 afterRender(r);
@@ -5733,7 +5788,7 @@ applyUiPrefs(); saveUiPrefs();
 var fs = $("fontScale");
 if(fs){
 fs.addEventListener("input", function(){
-uiPrefs.fontScale = Math.min(1.4, Math.max(0.8, Number(fs.value) || 1));
+uiPrefs.fontScale = Math.min(2.2, Math.max(0.6, Number(fs.value) || 1));
 var v = $("fontScaleVal"); if(v) v.textContent = Math.round(uiPrefs.fontScale*100)+"%";
 applyUiPrefs(); saveUiPrefs();
 });
@@ -5741,9 +5796,17 @@ applyUiPrefs(); saveUiPrefs();
 var dfs = $("displayFontScale");
 if(dfs){
 dfs.addEventListener("input", function(){
-uiPrefs.displayFontScale = Math.min(1.6, Math.max(0.8, Number(dfs.value) || 1));
+uiPrefs.displayFontScale = Math.min(2.2, Math.max(0.6, Number(dfs.value) || 1));
 var v = $("displayFontScaleVal"); if(v) v.textContent = Math.round(uiPrefs.displayFontScale*100)+"%";
 applyUiPrefs(); saveUiPrefs();
+});
+}
+var af = $("displayAutoFit");
+if(af){
+af.addEventListener("change", function(){
+uiPrefs.displayAutoFit = !!af.checked;
+saveUiPrefs();
+applyDisplayAutoFit();
 });
 }
 var sc = $("scrollOn");
@@ -6494,6 +6557,7 @@ break;
 case "toggleBoardHwLayout":
 boardHwLayout = boardHwLayout === "cards" ? "list" : "cards";
 renderPage();
+if(boardDisplay) applyDisplayAutoFit();
 break;
 case "hwAddOpen":
 if(!canEdit("homework")) break;
@@ -7088,6 +7152,7 @@ archiveAll();
 currentRoute = hashRoute() || "home";
 try { if(!window.location.hash) window.location.hash = "#/home"; } catch(e){}
 bindGlobal();
+window.addEventListener("resize", function(){ if(boardDisplay) scheduleDisplayAutoFit(); });
 bindLogin();
 bindEgg();
 bindRoster();
