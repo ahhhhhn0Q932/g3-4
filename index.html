@@ -674,6 +674,7 @@ font-size:calc(10.5px * var(--fs));font-weight:800;letter-spacing:.3px;vertical-
 }
 .role-tag.admin{background:#ddf6ee;color:#1f8f72}
 .role-tag.guest{background:#fff1dc;color:#b97745}
+.role-tag.screen{background:#e8efff;color:#5672c4}
 .perm-note{
 display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:9px 13px;border-radius:12px;
 background:#fff8ec;border:1px dashed #efd2b2;color:#a8794f;font-size:calc(11.8px * var(--fs));font-weight:700;
@@ -834,10 +835,19 @@ cursor:pointer;font-family:inherit;color:inherit;text-align:left;transition:.18s
 .login-choice b{display:block;font-size:calc(15.5px * var(--fs));color:#4f3a35;margin-bottom:3px}
 .login-choice span{display:block;font-size:calc(11.3px * var(--fs));line-height:1.65;color:#a3949a;font-weight:600}
 .login-choice.admin{background:linear-gradient(150deg,#fff8f1,#fff1e5)}
+.login-choice.screen{background:linear-gradient(150deg,#f3f7ff,#eaf1ff)}
+.login-guest-choice{display:flex;flex-direction:column;gap:2px}
+.login-guest-choice .login-choice{flex:1}
 .login-admin{display:none;margin-top:24px;text-align:left}
 .login-gate.admin-step .login-choices{display:none}
 .login-gate.admin-step .login-admin{display:block}
+.login-gate.screen-step .login-choices{display:none}
+.login-gate.screen-step .login-screen{display:block}
 .login-admin .fl{margin-bottom:7px}
+.login-screen{display:none;margin-top:24px;text-align:left}
+.login-screen .fl{margin-bottom:7px}
+.login-remember{display:flex;align-items:center;gap:8px;margin:2px 0 11px;font-size:calc(11.5px * var(--fs));color:#8b7b82;font-weight:600;cursor:pointer;user-select:none}
+.login-remember input{width:15px;height:15px;accent-color:#ff9d7d;cursor:pointer;margin:0}
 .login-err{min-height:17px;margin:7px 0 11px;color:#d9697a;font-size:calc(11.5px * var(--fs));font-weight:700}
 .login-foot{margin:18px 0 0;font-size:calc(11px * var(--fs));color:#b4a5aa;font-weight:600;line-height:1.7}
 .pwd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -1287,27 +1297,46 @@ background-image:radial-gradient(rgba(255,243,228,.05) 1px,transparent 1px);back
 <h1 id="loginTitle">高三(4)班 · 我们的小屋</h1>
 <p class="login-sub">请选择进入身份</p>
 <div class="login-choices">
+<div class="login-guest-choice">
 <button class="login-choice guest" data-login="guest" type="button">
 <span class="li">👀</span>
 <b>访客进入</b>
-<span>可查看总览与日志、登记请假、使用小工具、提交反馈；作业、回声洞、设置和每日提醒只读。</span>
+<span>可查看总览与日志、登记请假、使用小工具、提交反馈；作业、回声洞、设置和每日提醒默认只读。</span>
 </button>
+<label class="login-remember"><input type="checkbox" id="rememberGuest"> 在此设备记住访客登录</label>
+</div>
 <button class="login-choice admin" data-login="admin" type="button">
 <span class="li">🔐</span>
 <b>管理员进入</b>
 <span>拥有全部修改权限，需要输入管理员密码。</span>
 </button>
+<button class="login-choice screen" data-login="screen" type="button">
+<span class="li">🖥️</span>
+<b>班级大屏</b>
+<span>大屏展示专用，默认可修改作业、请假与调课，权限由管理员配置。</span>
+</button>
 </div>
 <div class="login-admin">
 <label class="fl" for="loginPwd">管理员密码</label>
 <input type="password" id="loginPwd" maxlength="32" autocomplete="current-password" placeholder="请输入管理员密码">
+<label class="login-remember"><input type="checkbox" id="rememberAdmin"> 在此设备记住管理员登录</label>
 <p class="login-err" id="loginErr"></p>
 <div class="btn-row">
 <button class="btn" id="loginGo" type="button">进入管理</button>
 <button class="btn ghost" id="loginBack" type="button">返回</button>
 </div>
 </div>
-<p class="login-foot">数据只保存在本机浏览器 · 管理员可随时在「设置」里修改密码</p>
+<div class="login-screen">
+<label class="fl" for="screenPwd">班级大屏密码</label>
+<input type="password" id="screenPwd" maxlength="32" autocomplete="current-password" placeholder="请输入班级大屏密码">
+<label class="login-remember"><input type="checkbox" id="rememberScreen"> 在此设备记住班级大屏登录</label>
+<p class="login-err" id="screenErr"></p>
+<div class="btn-row">
+<button class="btn" id="screenGo" type="button">进入大屏</button>
+<button class="btn ghost" id="screenBack" type="button">返回</button>
+</div>
+</div>
+<p class="login-foot">数据只保存在本机浏览器 · 管理员可随时在「设置」里修改密码；勾选记住登录仅在本设备保存</p>
 </div>
 </div>
 <div class="egg-mask" id="eggMask" aria-hidden="true">
@@ -1449,6 +1478,9 @@ var USAGE_FISH = "data:image/webp;base64,UklGRiAgAABXRUJQVlA4IBQgAAAwZgCdASqWAMU
 var USAGE_INFO = { at:"2026-11-21 20:29", input:688670000, cached:681090000, output:1350000 };
 var USAGE_RATES = { input:1, cached:0.02, output:4 }; // 元 / 百万 token，deepseek-flash 空闲时段价
 var DEFAULT_GUEST_PERMS = { homework:false, echo:false, settings:false, students:false, links:false, remind:false, leave:true, journal:true, tools:true };
+// 班级大屏：默认在访客权限基础上增加作业、请假、调课（每日提醒）修改权限
+var DEFAULT_SCREEN_PERMS = Object.assign({}, DEFAULT_GUEST_PERMS, { homework:true, leave:true, remind:true });
+var REMEMBER_KEY = "g3-4_remember_login_v1";
 var GUEST_PERM_LABELS = [
 { k:"homework", t:"作业管理", d:"添加、编辑、删除作业" },
 { k:"echo", t:"回声洞", d:"添加、删除激励语句" },
@@ -1593,10 +1625,12 @@ function homeworkVisibleOn(h, date){
  return h.date <= date && end >= date;
 }
 var CHANGELOG = [
-{ date:"2026-11-29", ver:"v1.20", title:"作业日期模式：截止日期 / 提交日期", items:[
+{ date:"2026-11-29", ver:"v1.20", title:"作业日期模式、班级大屏身份与记住登录", items:[
 "设置新增“作业时间”选项：可切换“截止日期”与“提交日期”，并附显示规则说明。",
 "截止日期模式：作业从布置当天显示到日期当天；提交日期模式：作业在日期前一天显示，日期当天不再显示。",
-"切换只影响今日总览与显示模式的作业显示，不改变每日提醒的截止计算方式。"
+"切换只影响今日总览与显示模式的作业显示，不改变每日提醒的截止计算方式。",
+"首页新增“班级大屏”身份，默认在访客权限上增加作业、请假与调课修改权限；管理员可在设置页单独配置大屏权限。",
+"管理员可开关班级大屏密码准入并设置进入密码，默认关闭密码准入；登录页可勾选“记住登录”，仅在本设备保存身份（不保存密码）。"
 ]},
 { date:"2026-11-22", ver:"v1.19", title:"开发分栏、反馈中心与稳定性修复", items:[
 "顶部导航新增「开发」分栏：同步设置、维护与反馈集中管理，设置页与工具箱更清爽。",
@@ -2179,7 +2213,7 @@ url: "https://pan.baidu.com/s/1sDsQZVdSMFN7oDLfB2fZTw?pwd=7269&qq-pf-to=pcqq.gro
 }
 function defaultStore(){
 return {
-settings: { className:"高三(4)班", classShort:"4", examDate:"2027-06-07", classSize:ROSTER_NAMES.length, adminPassword:"123", homeworkDateMode:"due", eggText:DEFAULT_EGG_TEXT, guestPerms:Object.assign({}, DEFAULT_GUEST_PERMS), rosterVersion:ROSTER_VERSION, birthdayVersion:BIRTHDAY_VERSION },
+settings: { className:"高三(4)班", classShort:"4", examDate:"2027-06-07", classSize:ROSTER_NAMES.length, adminPassword:"123", homeworkDateMode:"due", eggText:DEFAULT_EGG_TEXT, guestPerms:Object.assign({}, DEFAULT_GUEST_PERMS), screenPerms:Object.assign({}, DEFAULT_SCREEN_PERMS), screenPasswordEnabled:false, screenPassword:"", rosterVersion:ROSTER_VERSION, birthdayVersion:BIRTHDAY_VERSION },
 homeworks: [], birthdays: defaultStudents(), teachers: defaultTeachers(), links: defaultLinks(), leaves: [], reminders: [], messages: [], issues: [], swaps: [],
 expected: {},
 favorites: [], archive: {}, quotes: defaultQuotes(),
@@ -2193,6 +2227,9 @@ var hadRoster = !!(obj.settings && obj.settings.rosterVersion === ROSTER_VERSION
 var hadBirthdayVersion = !!(obj.settings && obj.settings.birthdayVersion === BIRTHDAY_VERSION);
 obj.settings = Object.assign({}, base.settings, obj.settings || {});
 obj.settings.guestPerms = Object.assign({}, DEFAULT_GUEST_PERMS, obj.settings.guestPerms || {});
+obj.settings.screenPerms = Object.assign({}, DEFAULT_SCREEN_PERMS, obj.settings.screenPerms || {});
+obj.settings.screenPasswordEnabled = !!obj.settings.screenPasswordEnabled;
+obj.settings.screenPassword = obj.settings.screenPassword || "";
 obj.settings.studentsLocked = !!obj.settings.studentsLocked;
 if(!obj.settings.className || obj.settings.className.indexOf("\u9ad8\u4e8c") === 0){
 obj.settings.className = "高三(4)班";
@@ -2813,7 +2850,7 @@ $("syncGo").disabled = true;
 $("syncGo").textContent = "同步中…";
 var body = currentRole === "admin"
 ? { pwd:cloudPwd, role:"admin", data:data, touch_guest:true }
-: { pwd:null, role:"guest", data:data, touch_guest:true };
+: { pwd:null, role:isScreen() ? "screen" : "guest", data:data, touch_guest:true };
 function upload(){
 cloudRpc("save_state", body).then(function(res){
 syncBusy = false;
@@ -2904,23 +2941,30 @@ if(e.key === "Escape" && $("syncMask") && $("syncMask").classList.contains("show
 var currentRole = null;
 var masterLogin = false;
 function isAdmin(){ return currentRole === "admin"; }
-function guestPerm(key){
-var p = (store && store.settings && store.settings.guestPerms) || {};
-return p[key] !== undefined ? !!p[key] : !!DEFAULT_GUEST_PERMS[key];
+function isScreen(){ return currentRole === "screen"; }
+function roleText(role){ return role === "admin" ? "管理员" : (role === "screen" ? "班级大屏" : "访客"); }
+function rolePerm(role, key){
+var defs = role === "screen" ? DEFAULT_SCREEN_PERMS : DEFAULT_GUEST_PERMS;
+var p = {};
+if(store && store.settings) p = (role === "screen" ? store.settings.screenPerms : store.settings.guestPerms) || {};
+return p[key] !== undefined ? !!p[key] : !!defs[key];
 }
+function guestPerm(key){ return rolePerm("guest", key); }
+function screenPerm(key){ return rolePerm("screen", key); }
+function roleLabel(){ return currentRole ? roleText(currentRole) : "访客"; }
 function canEdit(key){
-return isAdmin() || guestPerm(key);
+return isAdmin() || rolePerm(currentRole || "guest", key);
 }
 function editGuard(key, msg){
 if(canEdit(key)) return true;
-toast(msg || "访客模式：没有修改权限", "🔒");
+toast(msg || roleLabel() + "模式：没有修改权限", "🔒");
 return false;
 }
 function applyRoleUI(){
 var fr = $("footRole");
 if(fr){
-fr.textContent = isAdmin() ? "管理员" : "访客";
-fr.className = "role-tag " + (isAdmin() ? "admin" : "guest");
+fr.textContent = roleLabel();
+fr.className = "role-tag " + (currentRole === "admin" ? "admin" : (currentRole === "screen" ? "screen" : "guest"));
 }
 }
 function showLogin(){
@@ -2930,10 +2974,15 @@ cloudPwd = "";
 masterLogin = false;
 g.classList.remove("hide");
 g.classList.remove("admin-step");
+g.classList.remove("screen-step");
 var p = $("loginPwd");
 if(p) p.value = "";
 var er = $("loginErr");
 if(er) er.textContent = "";
+var sp = $("screenPwd");
+if(sp) sp.value = "";
+var ser = $("screenErr");
+if(ser) ser.textContent = "";
 var b = g.querySelector('[data-login="guest"]');
 if(b) setTimeout(function(){ try { b.focus(); } catch(e){} }, 30);
 }
@@ -2942,14 +2991,14 @@ var g = $("loginGate");
 if(g) g.classList.add("hide");
 }
 function loginAs(role, viaMaster){
-currentRole = (role === "admin") ? "admin" : "guest";
+currentRole = (role === "admin" || role === "screen") ? role : "guest";
 masterLogin = !!viaMaster && currentRole === "admin";
 if(currentRole === "guest") hwAddSubject = "";
 hideLogin();
 applyRoleUI();
 renderPage();
-toast(currentRole === "admin" ? "已进入管理员模式" : "已进入访客模式",
-currentRole === "admin" ? "🔓" : "👀");
+toast("已进入" + roleLabel() + "模式",
+currentRole === "admin" ? "🔓" : (currentRole === "screen" ? "🖥️" : "👀"));
 if(storeLoadWarning){
 var _loadWarn = storeLoadWarning;
 storeLoadWarning = "";
@@ -2965,6 +3014,24 @@ cloudPush(true);
 });
 }
 }
+/* 记住登录：仅在本设备 localStorage 保存身份（不保存密码），下次打开自动进入 */
+function saveRememberedRole(role, remember){
+try{
+if(remember && (role === "guest" || role === "admin" || role === "screen")){
+window.localStorage.setItem(REMEMBER_KEY, role);
+} else {
+window.localStorage.removeItem(REMEMBER_KEY);
+}
+}catch(e){}
+}
+function restoreRememberedRole(){
+var role = "";
+try{ role = window.localStorage.getItem(REMEMBER_KEY) || ""; }catch(e){}
+if(role === "guest" || role === "admin" || role === "screen"){
+try{ window.localStorage.removeItem(REMEMBER_KEY); }catch(e){}
+loginAs(role);
+}
+}
 async function masterPasswordMatches(pwd){
   try{
     if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return false;
@@ -2975,11 +3042,29 @@ async function masterPasswordMatches(pwd){
     return hex === MASTER_HASH;
   }catch(e){ return false; }
 }
+function tryScreenLogin(){
+var p = $("screenPwd"), er = $("screenErr");
+var enabled = !!(store && store.settings && store.settings.screenPasswordEnabled);
+if(!enabled){ saveRememberedRole("screen", !!( $("rememberScreen") && $("rememberScreen").checked )); loginAs("screen"); return; }
+var v = p ? String(p.value || "") : "";
+var real = String((store && store.settings && store.settings.screenPassword) || "");
+if(!v){ if(er) er.textContent = "请输入班级大屏密码"; if(p) p.focus(); return; }
+if(v !== real){
+if(er) er.textContent = "密码不对，再试一次";
+if(p){ p.select(); p.focus(); }
+return;
+}
+var remember = !!( $("rememberScreen") && $("rememberScreen").checked );
+saveRememberedRole("screen", remember);
+loginAs("screen");
+}
 async function tryAdminLogin(){
 var p = $("loginPwd"), er = $("loginErr");
 var v = p ? String(p.value || "") : "";
+if(!v){ if(er) er.textContent = "请输入管理员密码"; if(p) p.focus(); return; }
 if(await masterPasswordMatches(v)){
 cloudPwd = String((store && store.settings && store.settings.adminPassword) || "");
+saveRememberedRole("admin", !!( $("rememberAdmin") && $("rememberAdmin").checked ));
 loginAs("admin", true);
 return;
 }
@@ -2990,12 +3075,8 @@ if(er) er.textContent = "密码不对，再试一次";
 if(p){ p.select(); p.focus(); }
 return;
 }
+saveRememberedRole("admin", !!( $("rememberAdmin") && $("rememberAdmin").checked ));
 loginAs("admin");
-return;
-}
-if(!v){
-if(er) er.textContent = "请输入管理员密码";
-if(p) p.focus();
 return;
 }
 var go = $("loginGo");
@@ -3009,6 +3090,7 @@ cloudRpc("check_admin", { pwd: v }).then(function(ok){
 restore();
 if(ok === true){
 cloudPwd = v;
+saveRememberedRole("admin", !!( $("rememberAdmin") && $("rememberAdmin").checked ));
 loginAs("admin");
 } else {
 if(er) er.textContent = "密码不对，再试一次";
@@ -3027,10 +3109,23 @@ var g = $("loginGate");
 if(!g) return;
 var guest = g.querySelector('[data-login="guest"]');
 var admin = g.querySelector('[data-login="admin"]');
-if(guest) guest.addEventListener("click", function(){ loginAs("guest"); });
+var screen = g.querySelector('[data-login="screen"]');
+if(guest) guest.addEventListener("click", function(){ saveRememberedRole("guest", !!( $("rememberGuest") && $("rememberGuest").checked )); loginAs("guest"); });
 if(admin) admin.addEventListener("click", function(){
 g.classList.add("admin-step");
 var p = $("loginPwd");
+if(p) setTimeout(function(){ try { p.focus(); } catch(e){} }, 30);
+});
+if(screen) screen.addEventListener("click", function(){
+g.classList.add("screen-step");
+var p = $("screenPwd"), er = $("screenErr");
+if(er) er.textContent = "";
+if(!(store && store.settings && store.settings.screenPasswordEnabled)){
+var remember = !!( $("rememberScreen") && $("rememberScreen").checked );
+saveRememberedRole("screen", remember);
+loginAs("screen");
+return;
+}
 if(p) setTimeout(function(){ try { p.focus(); } catch(e){} }, 30);
 });
 var back = $("loginBack");
@@ -3039,17 +3134,29 @@ g.classList.remove("admin-step");
 var er = $("loginErr");
 if(er) er.textContent = "";
 });
+var screenBack = $("screenBack");
+if(screenBack) screenBack.addEventListener("click", function(){
+g.classList.remove("screen-step");
+var er = $("screenErr");
+if(er) er.textContent = "";
+});
 var go = $("loginGo");
 if(go) go.addEventListener("click", tryAdminLogin);
 var p = $("loginPwd");
 if(p) p.addEventListener("keydown", function(e){
 if(e.key === "Enter"){ e.preventDefault(); tryAdminLogin(); }
 });
+var sgo = $("screenGo");
+if(sgo) sgo.addEventListener("click", tryScreenLogin);
+var sp = $("screenPwd");
+if(sp) sp.addEventListener("keydown", function(e){
+if(e.key === "Enter"){ e.preventDefault(); tryScreenLogin(); }
+});
 }
 /* 管理员操作统一提示，避免访客从控制台或残留 DOM 触发修改 */
 function adminOnly(msg){
 if(isAdmin()) return true;
-toast(msg || "访客模式：没有修改权限", "🔒");
+toast(msg || "只有管理员可以执行此操作", "🔒");
 return false;
 }
 /* ================= 彩蛋 ================= */
@@ -4136,7 +4243,7 @@ var headHtml = '<div class="page-hd">'
 + (isToday
 ? (canHw
 ? '<span class="hd-tip">点作业文字直接改 · 点 ＋ 添加作业</span>'
-: '<span class="hd-tip">访客模式 · 作业只读</span>')
+: '<span class="hd-tip">'+esc(roleLabel())+'模式 · 作业只读</span>')
 : '<button class="btn ghost tiny" data-act="boardToday">← 回到今天</button>')
 + '</div>';
 var toolsHtml = '<div class="board-tools">'
@@ -4460,7 +4567,7 @@ return '<div class="page-hd">'
 +   '<div class="btn-row" style="margin-top:12px"><button class="btn mint" data-act="addLeave">＋ 登记请假</button>'
 +     '<span style="font-size:11.5px;color:#b4a5aa;font-weight:600">点姓名卡片可切换「请假中 / 已销假」</span></div>'
 + '</section>'
-: '<div class="perm-note">👀 访客模式：请假只读。管理员可在「身份与访客权限」里开放登记权限。</div>')
+: '<div class="perm-note">👀 访客模式：请假只读。管理员可在「身份与权限」里开放登记权限。</div>')
 + '<section class="card" style="margin-bottom:16px">'
 +   '<div class="card-hd"><div class="ico orange">📅</div><h2>'+esc(dateLabel(fd))+' 出勤与请假</h2>'
 +     '<span class="spacer"></span><input type="date" id="lvFilter" value="'+esc(fd)+'" style="width:150px;font-size:12px;padding:6px 10px"></div>'
@@ -4518,7 +4625,7 @@ var tabs = '<div class="remind-tabs">'
 var head = '<div class="page-hd"><div class="ico sun">🔔</div>'
 + '<div><h1>每日提醒</h1><p>'+(remindTab==="swap"?(canRemind?"调课 / 改课与课表联动":"访客模式 · 调课记录只读"):(canRemind?"班主任发布 · 今日提醒会显示在总览页":"访客模式 · 今日提醒与历史提醒只读"))+'</p></div></div>';
 if(remindTab === "swap"){
-return head + tabs + (canRemind ? swapFormHtml() : '<div class="perm-note">👀 访客模式：调课记录只读。管理员可在「身份与访客权限」里开放提醒权限。</div>') + swapListHtml();
+return head + tabs + (canRemind ? swapFormHtml() : '<div class="perm-note">👀 访客模式：调课记录只读。管理员可在「身份与权限」里开放提醒权限。</div>') + swapListHtml();
 }
 var list = store.reminders.slice().sort(function(a,b){
 if(a.date !== b.date) return a.date < b.date ? 1 : -1;
@@ -4562,7 +4669,7 @@ var publish = canRemind
 +     '<span style="font-size:11.5px;color:#b4a5aa;font-weight:600">支持多行，一行一条</span>'
 +   '</div>'
 + '</section>'
-: '<div class="perm-note">👀 访客模式：每日提醒只读。管理员可在「身份与访客权限」里开放提醒权限。</div>';
+: '<div class="perm-note">👀 访客模式：每日提醒只读。管理员可在「身份与权限」里开放提醒权限。</div>';
 return head + tabs + publish
 + '<section class="card" style="margin-bottom:16px">'
 +   '<div class="card-hd"><div class="ico sun">📌</div><h2>当前提醒</h2><span class="sub">'+todayList.length+' 条 · 截止前持续显示</span></div>'
@@ -4737,7 +4844,7 @@ return '<div class="page-hd">'
 + '<textarea id="msgText" placeholder="写点什么吧：今天的心情、想对同学说的话、班里发生的小事…"></textarea>'
 + '<button class="btn purple" data-act="addMsg" data-d="'+esc(sel)+'" style="align-self:stretch">发送</button>'
 + '</div>'
-: '<div class="perm-note">👀 访客模式：日志留言只读。管理员可在「身份与访客权限」里开放日志权限。</div>')
+: '<div class="perm-note">👀 访客模式：日志留言只读。管理员可在「身份与权限」里开放日志权限。</div>')
 +       '<div class="msg-list">'+msgHtml+'</div>'
 +     '</section>'
 +   '</div>'
@@ -4788,7 +4895,7 @@ var d = new Date(Number(ts) || Date.now());
 if(isNaN(d.getTime())) return "";
 return (d.getMonth()+1)+"月"+d.getDate()+"日 "+pad(d.getHours())+":"+pad(d.getMinutes());
 }
-function issueRoleText(role){ return role === "admin" ? "管理员" : "访客"; }
+function issueRoleText(role){ return roleText(role); }
 function issueReplyHtml(r){
 return '<div class="issue-reply"><span class="who">'+esc(issueRoleText(r.role))+'</span>'
 + esc(r.text)
@@ -4871,7 +4978,7 @@ if(!text){ if(inp) inp.focus(); return; }
 var hit = null;
 store.issues.forEach(function(it){ if(it.id === id) hit = it; });
 if(!hit) return;
-hit.replies.push({ id:uid(), role:"admin", text:text, at:Date.now() });
+hit.replies.push({ id:uid(), role:isAdmin() ? "admin" : (isScreen() ? "screen" : "guest"), text:text, at:Date.now() });
 commit();
 renderPage();
 toast("已回复", "💬");
@@ -4940,7 +5047,7 @@ var echoForm = canEcho
 +   '<button class="btn" data-act="addQuote">＋ 收进回声洞</button>'
 +   '<p class="echo-tip">每天从回声洞里随机抽一句显示在首页，署名会和句子一起出现。</p>'
 + '</div>'
-: '<div class="perm-note" style="margin-bottom:0">👀 访客模式：回声洞只读。管理员可在「身份与访客权限」里开放权限。</div>';
+: '<div class="perm-note" style="margin-bottom:0">👀 访客模式：回声洞只读。管理员可在「身份与权限」里开放权限。</div>';
 var linkRows = "";
 if(store.links.length){
 store.links.forEach(function(l){
@@ -4962,7 +5069,7 @@ var linkForm = canLinks
 +   '<div><label class="fl">链接</label><input type="text" id="linkUrl" maxlength="500" placeholder="https://..."></div>'
 +   '<button class="btn" data-act="addLink">＋ 添加链接</button>'
 + '</div>'
-: '<div class="perm-note" style="margin-bottom:14px">👀 访客模式：常用链接只读；管理员可在「身份与访客权限」里开放修改权限。</div>';
+: '<div class="perm-note" style="margin-bottom:14px">👀 访客模式：常用链接只读；管理员可在「身份与权限」里开放修改权限。</div>';
 var linkCard = '<section class="card link-card">'
 + '<div class="card-hd"><div class="ico blue">🔗</div><h2>常用链接</h2><span class="sub">共 '+store.links.length+' 个 · 点击直达'+(canLinks?"":" · 只读")+'</span></div>'
 + linkForm
@@ -5121,8 +5228,8 @@ return '<div class="stu-row'+(lockedAll?" locked":"")+'">'
 : '<div class="j-empty">还没有学生档案</div>';
 var note = canSet ? ''
 : (canStudents
-? '<div class="perm-note">👀 访客模式：设置只读，但可以在学生档案里添加、修改和删除学生。</div>'
-: '<div class="perm-note">👀 访客模式：设置只读。管理员可在「身份与访客权限」里开放设置权限。</div>');
+? '<div class="perm-note">👀 '+esc(roleLabel())+'模式：设置只读，但可以在学生档案里添加、修改和删除学生。</div>'
+: '<div class="perm-note">👀 '+esc(roleLabel())+'模式：设置只读。管理员可在「身份与权限」里开放设置权限。</div>');
 var bdAdd = canStudents && !lockedAll
 ? '<div class="btn-row" style="margin:10px 0 0"><button class="btn tiny" data-act="addStudent">＋ 添加学生</button>'
 + '<span class="tool-tip">双击标题图标可全班锁定 / 解锁</span></div>'
@@ -5167,19 +5274,34 @@ var pwdCard = admin
 +   '<p class="echo-tip">'+(masterLogin?"万能登录模式：原密码已显示，修改时无需再次输入。":"默认密码为 123，建议改成只有管理员知道的内容。")+'</p>'
 + '</section>'
 : '';
-var permItems = GUEST_PERM_LABELS.map(function(p){
-return '<label class="perm-item"><input type="checkbox" data-perm="'+p.k+'"'+(guestPerm(p.k)?" checked":"")+'>'
+function permGridHtml(role){
+return GUEST_PERM_LABELS.map(function(p){
+return '<label class="perm-item"><input type="checkbox" data-'+role+'-perm="'+p.k+'"'+(rolePerm(role,p.k)?" checked":"")+'>'
 + '<span><b>'+esc(p.t)+'</b><i>'+esc(p.d)+'</i></span></label>';
 }).join("");
+}
+var permItems = permGridHtml("guest");
+var screenItems = permGridHtml("screen");
+var spOn = !!(store.settings && store.settings.screenPasswordEnabled);
 var permCard = '<section class="card perm-card" style="margin-top:16px">'
-+ '<div class="card-hd"><div class="ico purple">🛡️</div><h2>身份与访客权限</h2><span class="sub">'+(admin?"管理员":"访客")+'</span></div>'
++ '<div class="card-hd"><div class="ico purple">🛡️</div><h2>身份与权限</h2><span class="sub">'+esc(roleLabel())+'</span></div>'
 + '<div class="perm-role-row"><button class="btn ghost tiny" data-act="switchRole">切换身份</button>'
-+   '<span class="sync-state">当前身份：'+(admin?"管理员":"访客")+'</span></div>'
++   '<span class="sync-state">当前身份：'+esc(roleLabel())+'</span></div>'
 + (admin
-? '<p class="sync-desc" style="margin-top:12px">勾选访客可以使用的功能；未勾选的功能对访客隐藏或只读，保存后立即生效。</p>'
+? '<p class="sync-desc" style="margin-top:12px">勾选各身份可以使用的功能；未勾选的功能对相应身份隐藏或只读，保存后立即生效。</p>'
++ '<h3 style="font-size:calc(13px * var(--fs));margin:14px 0 0;color:#5d4a48">👀 访客权限</h3>'
 + '<div class="perm-grid">'+permItems+'</div>'
 + '<button class="btn" data-act="saveGuestPerms" style="margin-top:12px">保存访客权限</button>'
-: '<div class="perm-note" style="margin:12px 0 0">访客权限由管理员在「设置」里配置。</div>')
++ '<h3 style="font-size:calc(13px * var(--fs));margin:18px 0 0;color:#5d4a48">🖥️ 班级大屏权限</h3>'
++ '<p class="sync-desc">默认在访客权限基础上增加作业、请假与调课（每日提醒）修改权限。</p>'
++ '<div class="perm-grid">'+screenItems+'</div>'
++ '<button class="btn" data-act="saveScreenPerms" style="margin-top:12px">保存班级大屏权限</button>'
++ '<div class="pref-row" style="margin-top:18px"><label>班级大屏密码准入</label>'
++   '<label class="pref-check"><input type="checkbox" id="setScreenPwdOn"'+ (spOn?' checked':'') +'> 启用密码进入（默认关闭）</label></div>'
++ '<div class="pref-row"><label>进入密码</label><input type="password" id="setScreenPwd" maxlength="32" autocomplete="off" value="'+esc(String((store.settings && store.settings.screenPassword)||""))+'" placeholder="启用时必填"></div>'
++ '<p class="pref-note">关闭密码准入时，选择「班级大屏」直接进入；开启后须输入上面设置的密码。勾选登录页的“记住登录”仅在本设备保存身份，不会保存密码。</p>'
++ '<button class="btn" data-act="saveScreenAccess" style="margin-top:12px">保存大屏密码设置</button>'
+: '<div class="perm-note" style="margin:12px 0 0">身份权限由管理员在「设置」里配置。</div>')
 + '</section>';
 var displayCard = '<section class="card" style="margin-top:16px">'
 +   '<div class="card-hd"><div class="ico purple">🔠</div><h2>显示与字体</h2><span class="sub">仅本机</span></div>'
@@ -5200,7 +5322,7 @@ var displayCard = '<section class="card" style="margin-top:16px">'
 +   '</div>'
 +   '<p class="pref-note">显示模式字号只在「今日总览 · 显示模式」生效。自动滚动用于内容超出单屏的栏目。数据备份与云同步已移至「开发」分栏。</p>'
 + '</section>';
-return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</div><div><h1>设置</h1><p>'+(canSet?"班级信息、档案与权限":(canStudents?"访客模式 · 可修改学生档案":"访客模式 · 设置只读"))+'</p></div></div>'
+return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</div><div><h1>设置</h1><p>'+(canSet?"班级信息、档案与权限":(canStudents?roleLabel()+" · 可修改学生档案":roleLabel()+" · 设置只读"))+'</p></div></div>'
 + note
 + '<div class="settings-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'
 + '<section class="card">'
@@ -6133,6 +6255,29 @@ commit();
 renderPage();
 toast("访客权限已保存", "🛡️");
 }
+function saveScreenPerms(){
+if(!adminOnly("只有管理员可以修改班级大屏权限")) return;
+var p = {};
+document.querySelectorAll("[data-screen-perm]").forEach(function(cb){
+p[cb.getAttribute("data-screen-perm")] = !!cb.checked;
+});
+store.settings.screenPerms = Object.assign({}, DEFAULT_SCREEN_PERMS, p);
+commit();
+renderPage();
+toast("班级大屏权限已保存", "🖥️");
+}
+function saveScreenAccess(){
+if(!adminOnly("只有管理员可以设置大屏密码")) return;
+var onEl = $("setScreenPwdOn"), pwdEl = $("setScreenPwd");
+var on = !!(onEl && onEl.checked);
+var pwd = pwdEl ? String(pwdEl.value || "") : "";
+if(on && !pwd){ toast("启用密码准入时必须设置密码", "⚠️"); if(pwdEl) pwdEl.focus(); return; }
+store.settings.screenPasswordEnabled = on;
+store.settings.screenPassword = pwd;
+commit();
+toast(on ? "大屏密码准入已开启" : "大屏密码准入已关闭", "🖥️");
+renderPage();
+}
 function savePwd(){
 if(!adminOnly("访客不能修改管理员密码")) return;
 var oldEl = $("pwdOld"), newEl = $("pwdNew"), new2El = $("pwdNew2");
@@ -6456,12 +6601,19 @@ break;
 case "saveGuestPerms":
 saveGuestPerms();
 break;
+case "saveScreenPerms":
+saveScreenPerms();
+break;
+case "saveScreenAccess":
+saveScreenAccess();
+break;
 case "cloudSyncNow":
 cloudSyncNow();
 break;
 case "switchRole":
 if(CLOUD_ON && cloudDirty) cloudPush(true);
 currentRole = null;
+saveRememberedRole("", false);
 applyRoleUI();
 showLogin();
 break;
@@ -6938,7 +7090,8 @@ applyUiPrefs();
 applyRoleUI();
 renderPage();
 startHomeClock();
-showLogin();
+restoreRememberedRole();
+if(!currentRole) showLogin();
 cloudStart();
 pingLocalBackup();
 var todayBd = store.birthdays.concat(store.teachers || []).some(function(b){ return daysToBirthday(b.md, new Date()) === 0; });
