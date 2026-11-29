@@ -1120,6 +1120,7 @@ body.board-display .area-remind{display:block;overflow:visible}
 .pref-val{font-size:calc(12px * var(--fs));font-weight:800;color:#c06a4a;min-width:42px;text-align:right}
 .pref-check{display:flex;align-items:center;gap:8px;font-size:calc(12.5px * var(--fs));font-weight:700;color:#6f5d66}
 .pref-note{font-size:calc(11px * var(--fs));color:#a3949a;font-weight:600;margin-top:9px;line-height:1.7}
+.pref-desc{font-size:calc(11px * var(--fs));color:#a3949a;font-weight:600;line-height:1.7;margin:2px 0 6px}
 @media(max-width:600px){.pref-grid{grid-template-columns:1fr}}
 /* 调课/改课 */
 .seg-tabs{display:flex;gap:7px;margin:0 0 14px}
@@ -1577,7 +1578,26 @@ if(!b.year) b.year = src.year;
 });
 s.settings.birthdayVersion = BIRTHDAY_VERSION;
 }
+/* 作业日期模式：截止日期 = 日期当天显示；提交日期 = 日期前一天显示。只影响作业，不影响每日提醒 */
+function homeworkMode(){ return store.settings && store.settings.homeworkDateMode === "submit" ? "submit" : "due"; }
+/* 作业在指定日期是否该显示：due 模式显示到截止当天；submit 模式提前一天显示，截止当天不再显示 */
+function homeworkVisibleOn(h, date){
+ if(!h || !h.date || !date) return false;
+ var end = h.due || h.date;
+ if(homeworkMode() === "submit"){
+   var pd = parseDate(end);
+   if(!pd) return h.date <= date && end >= date;
+   var showDate = todayStr(new Date(pd.getFullYear(), pd.getMonth(), pd.getDate() - 1));
+   return h.date <= date && date <= showDate;
+ }
+ return h.date <= date && end >= date;
+}
 var CHANGELOG = [
+{ date:"2026-11-29", ver:"v1.20", title:"作业日期模式：截止日期 / 提交日期", items:[
+"设置新增“作业时间”选项：可切换“截止日期”与“提交日期”，并附显示规则说明。",
+"截止日期模式：作业从布置当天显示到日期当天；提交日期模式：作业在日期前一天显示，日期当天不再显示。",
+"切换只影响今日总览与显示模式的作业显示，不改变每日提醒的截止计算方式。"
+]},
 { date:"2026-11-22", ver:"v1.19", title:"开发分栏、反馈中心与稳定性修复", items:[
 "顶部导航新增「开发」分栏：同步设置、维护与反馈集中管理，设置页与工具箱更清爽。",
 "「Issue 提交」更名为「反馈」，提交、回复、勾选解决与云同步逻辑保持不变。",
@@ -1587,7 +1607,7 @@ var CHANGELOG = [
 "历史作业按语文、数学、英语、物理、化学、地理、其他固定顺序渲染，不再随录入先后颠倒。",
 "改课记录补齐日期字段，刷新或云同步后不再丢失；表单重渲染时保留未提交的草稿。",
 "本地存储失败会提示并保留损坏副本；首页请假人数按学生去重；日期、时钟与同步时间统一按北京时间；同步弹窗打开时暂停自动同步。",
-"今日总览编辑模式底部新增“周末作业请标注好截止日期”提示。",
+"今日总览编辑模式底部新增“周末作业请标注好日期”提示。",
 "显示模式自动滚动改为无缝循环：滚动到底部后由克隆内容衔接顶部，循环过程不跳回；滚动期间隐藏滚动条。",
 "开发页新增隐藏彩蛋：双击“开发”图标可查看。"
 ]},
@@ -2159,7 +2179,7 @@ url: "https://pan.baidu.com/s/1sDsQZVdSMFN7oDLfB2fZTw?pwd=7269&qq-pf-to=pcqq.gro
 }
 function defaultStore(){
 return {
-settings: { className:"高三(4)班", classShort:"4", examDate:"2027-06-07", classSize:ROSTER_NAMES.length, adminPassword:"123", eggText:DEFAULT_EGG_TEXT, guestPerms:Object.assign({}, DEFAULT_GUEST_PERMS), rosterVersion:ROSTER_VERSION, birthdayVersion:BIRTHDAY_VERSION },
+settings: { className:"高三(4)班", classShort:"4", examDate:"2027-06-07", classSize:ROSTER_NAMES.length, adminPassword:"123", homeworkDateMode:"due", eggText:DEFAULT_EGG_TEXT, guestPerms:Object.assign({}, DEFAULT_GUEST_PERMS), rosterVersion:ROSTER_VERSION, birthdayVersion:BIRTHDAY_VERSION },
 homeworks: [], birthdays: defaultStudents(), teachers: defaultTeachers(), links: defaultLinks(), leaves: [], reminders: [], messages: [], issues: [], swaps: [],
 expected: {},
 favorites: [], archive: {}, quotes: defaultQuotes(),
@@ -3909,9 +3929,10 @@ var due = hw.due || hw.date || "";
 if(due && due !== hw.date){
 var over = due < todayStr();
 var dueShort = due.slice(5).replace("-", "/");
-meta += '<span class="hw-chip due'+(over ? " over" : "")+'" title="截止日期 '+esc(due)+'">'
-+ '<span class="hw-long">截止 '+esc(dateLabel(due))+'</span>'
-+ '<span class="hw-short">截止'+esc(dueShort)+'</span>'
+var submit = homeworkMode() === "submit";
+meta += '<span class="hw-chip due'+(over ? " over" : "")+'" title="'+(submit?"提交日期":"截止日期")+' '+esc(due)+'">'
++ '<span class="hw-long">'+(submit?"提交":"截止")+' '+esc(dateLabel(due))+'</span>'
++ '<span class="hw-short">'+(submit?"提交":"截止")+esc(dueShort)+'</span>'
 + '</span>';
 }
 return '<div class="hw-item" style="--c:'+color+'">'
@@ -3923,14 +3944,14 @@ return '<div class="hw-item" style="--c:'+color+'">'
 + (opts.editable ? '<button class="hw-del" data-act="delHw" data-id="'+esc(hw.id)+'" title="删除">✕</button>' : '')
 + '</div>';
 }
-/* 添加面板：默认截止日期为今天，勾选后才启用日期选择 */
+/* 添加面板：默认日期为今天，勾选后才启用日期选择 */
 function hwAddPanelHtml(sub){
 var t = todayStr();
 return '<div class="hw-add-panel" data-sub="'+esc(sub)+'">'
 + '<input type="text" class="hw-add-title" id="hwAddTitle" maxlength="200" placeholder="写'+esc(sub)+'作业内容，回车添加">'
 + '<div class="hw-add-fields">'
 +   '<label>建议时长 <input type="number" id="hwAddMin" min="1" max="600" step="5" placeholder="30"> 分钟</label>'
-+   '<label><input type="checkbox" id="hwAddDueChk"> 截止日期</label>'
++   '<label><input type="checkbox" id="hwAddDueChk"> '+(homeworkMode()==="submit"?"提交日期":"截止日期")+'</label>'
 +   '<input type="date" id="hwAddDue" value="'+t+'" min="'+t+'" disabled>'
 + '</div>'
 + '<div class="hw-add-actions">'
@@ -3942,12 +3963,8 @@ return '<div class="hw-add-panel" data-sub="'+esc(sub)+'">'
 function renderHwArea(){
 var today = todayStr();
 var editable = canEdit("homework");
-/* 有截止日期的作业从布置日起一直显示到截止日；没填截止日期就默认当天 */
-var arr = store.homeworks.filter(function(h){
-if(!h.date) return false;
-var due = h.due || h.date;
-return h.date <= today && due >= today;
-});
+/* 按“作业时间”模式显示：截止日期显示到日期当天；提交日期显示到日期前一天 */
+var arr = store.homeworks.filter(function(h){ return homeworkVisibleOn(h, today); });
 /* 只按录入先后排：新的排在下面，像一条随手记的清单 */
 arr.sort(function(a,b){ return (a.created||0) - (b.created||0); });
 var groups = {}, order = [];
@@ -3987,10 +4004,7 @@ return blocks.join("");
 function renderHwCards(){
 var today = todayStr();
 var editable = canEdit("homework");
-var arr = store.homeworks.filter(function(h){
-if(!h.date) return false;
-return h.date <= today && (h.due || h.date) >= today;
-}).sort(function(a,b){ return (a.created||0) - (b.created||0); });
+var arr = store.homeworks.filter(function(h){ return homeworkVisibleOn(h, today); }).sort(function(a,b){ return (a.created||0) - (b.created||0); });
 var groups = {}, order = [];
 arr.forEach(function(h){
 if(!groups[h.subject]){ groups[h.subject] = []; order.push(h.subject); }
@@ -4134,7 +4148,7 @@ return (boardDisplay ? toolsHtml : headHtml)
 +   '<section class="card area-hw">'
 +     '<div class="card-hd"><div class="ico blue">📚</div><h2>每日作业</h2><span class="sub">'+(isToday?(canHw?"按科目分组":"按科目分组 · 只读"):"历史记录 · 只读")+'</span></div>'
 +     '<div id="hwArea"'+(boardDisplay?' class="hw-list"':'')+'>'+(isToday? renderHwArea(): renderHwHistory(vd))+'</div>'
-+     (isToday && !boardDisplay ? '<div class="hw-weekend-note">📌 周末作业请标注好截止日期</div>' : '')
++     (isToday && !boardDisplay ? '<div class="hw-weekend-note">📌 周末作业请标注好'+(homeworkMode()==="submit"?"提交日期":"截止日期")+'</div>' : '')
 +   '</section>'
 +   renderBoardCalendar()
 +   '<section class="card area-remind mini">'
@@ -5197,6 +5211,13 @@ return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</d
 +       '<div><label class="fl">高考日期</label><input type="date" id="setExam" value="'+esc(store.settings.examDate||"")+'"'+dis+'></div>'
 +       '<div><label class="fl">班级人数（学生档案）</label><div class="stu-total-box"><b>'+students.length+'</b><span>人 · 自动统计</span></div></div>'
 +     '</div>'
++     '<div><label class="fl">作业时间</label>'
++       '<select id="setHwDateMode"'+dis+'>'
++         '<option value="due"'+(homeworkMode()==="due"?' selected':'')+'>截止日期（日期当天显示）</option>'
++         '<option value="submit"'+(homeworkMode()==="submit"?' selected':'')+'>提交日期（日期前一天显示）</option>'
++       '</select>'
++       '<p class="pref-desc">截止日期：作业从布置当天显示到日期当天。提交日期：作业在日期前一天显示，日期当天不再显示。此选项只影响作业显示，不改变每日提醒的计算方式。</p>'
++     '</div>'
 +   '</div>'
 +   (canSet ? '<button class="btn" data-act="saveSet" style="margin-top:12px">保存设置</button>' : '')
 + '</section>'
@@ -5462,7 +5483,7 @@ el.style.height = "auto";
 /* +4 补上 1.5px 边框，避免最后一行被裁掉 */
 if(el.scrollHeight > 0) el.style.height = (el.scrollHeight + 4) + "px";
 };
-/* 小加号展开的录入面板：回车添加、Esc 收起，勾选截止日期才启用日期框 */
+/* 小加号展开的录入面板：回车添加、Esc 收起，勾选日期才启用日期框 */
 var addTitle = $("hwAddTitle");
 if(addTitle){
 addTitle.focus();
@@ -5624,7 +5645,7 @@ done:false, date:todayStr(), due: due || todayStr(), minutes: minutes || "",
 created:now.getTime(), createdLabel:(now.getMonth()+1)+"/"+now.getDate()+" 布置"
 });
 }
-/* 小加号面板：保存作业内容、建议时长和截止日期 */
+/* 小加号面板：保存作业内容、建议时长和日期 */
 function saveHwAdd(){
 if(!canEdit("homework")){ editGuard("homework"); return; }
 if(!hwAddSubject) return;
@@ -6422,6 +6443,8 @@ var cn = $("setClass"), ex = $("setExam");
 if(cn && String(cn.value||"").trim()) store.settings.className = String(cn.value).trim();
 store.settings.classShort = String(store.settings.className||"").replace(/[^0-9]/g,"").slice(0,2) || "4";
 if(ex && ex.value) store.settings.examDate = ex.value;
+var hm = $("setHwDateMode");
+if(hm) store.settings.homeworkDateMode = hm.value === "submit" ? "submit" : "due";
 saveStore();
 renderTop();
 renderPage();
