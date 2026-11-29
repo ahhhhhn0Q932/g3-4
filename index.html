@@ -816,6 +816,12 @@ linear-gradient(135deg,#fff8ef,#fdf0e6 50%,#eefaf5);
 width:min(660px,100%);background:rgba(255,253,248,.97);border:1px solid rgba(240,224,212,.95);
 border-radius:30px;box-shadow:0 26px 70px rgba(166,116,92,.22);padding:34px 36px 30px;text-align:center;
 }
+/* 16:9 宽屏：登录卡片横向铺开，三个身份卡片并排 */
+@media (min-width:900px) and (min-aspect-ratio:14/9){
+  .login-card{width:min(1080px,100%)}
+  .login-choices{grid-template-columns:repeat(3,1fr)}
+  .login-choice{padding:24px 18px 20px}
+}
 .login-logo{
 width:58px;height:58px;border-radius:19px;margin:0 auto 14px;display:grid;place-items:center;
 background:linear-gradient(140deg,#ff9d7d,#ffcf6b);color:#fff;font-weight:800;font-size:calc(23px * var(--fs));
@@ -1630,7 +1636,8 @@ var CHANGELOG = [
 "截止日期模式：作业从布置当天显示到日期当天；提交日期模式：作业在日期前一天显示，日期当天不再显示。",
 "切换只影响今日总览与显示模式的作业显示，不改变每日提醒的截止计算方式。",
 "首页新增“班级大屏”身份，默认在访客权限上增加作业、请假与调课修改权限；管理员可在设置页单独配置大屏权限。",
-"管理员可开关班级大屏密码准入并设置进入密码，默认关闭密码准入；登录页可勾选“记住登录”，仅在本设备保存身份（不保存密码）。"
+"管理员可开关班级大屏密码准入并设置进入密码，默认关闭密码准入；登录页可勾选“记住登录”，仅在本设备保存身份（不保存密码）。",
+"16:9 等宽屏下登录卡片横向铺开，访客 / 管理员 / 班级大屏三个身份卡片改为并排显示。"
 ]},
 { date:"2026-11-22", ver:"v1.19", title:"开发分栏、反馈中心与稳定性修复", items:[
 "顶部导航新增「开发」分栏：同步设置、维护与反馈集中管理，设置页与工具箱更清爽。",
