@@ -1051,7 +1051,7 @@ display:flex;align-items:center;gap:8px;max-width:86vw;
 .exam-num{font-size:calc(44px * var(--fs))}
 }
 body{--fs:var(--fs-base)}
-body.board-display{--fs:calc(var(--fs-base) * var(--dfs) * var(--afs,1))}
+body.board-display{--fs:calc(var(--fs-base) * var(--dfs))}
 /* ===== 显示模式：16:9 单屏、请假置顶、隐藏月历 ===== */
 body.board-display{overflow:hidden}
 body.board-display .shell{padding:8px 18px 10px;max-width:none}
@@ -1091,9 +1091,9 @@ body.board-display .area-leave .mini-empty{margin-top:2px}
 body.board-display .area-remind .remind-list{max-height:none;flex:1;min-height:0;overflow-y:auto;margin-top:8px}
 body.board-display .board-tools{position:fixed;z-index:60;right:18px;top:10px;display:flex;gap:7px;align-items:center}
 body.board-display .board-exit{position:static}
-/* 显示模式卡片视图：占满作业栏并沿高度滚动；16:9 下单列排布 */
+/* 显示模式卡片视图：占满作业栏并沿高度滚动；16:9 下双列排布 */
 body.board-display #hwArea.hw-cards{overflow-x:hidden;overflow-y:auto}
-body.board-display #hwArea.hw-cards .hw-card-grid{grid-template-columns:1fr;gap:8px}
+body.board-display #hwArea.hw-cards .hw-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 body.board-display #hwArea.hw-cards .hw-card{padding:8px 10px 7px}
 body.board-display #hwArea.hw-cards .hw-card-hd{margin-bottom:4px;padding-bottom:4px}
 body.theme-warm{--t-accent:#ff8f7a;--t-soft:#ffe4d4;--t-bg:#fff7ef}
@@ -1125,6 +1125,19 @@ body.board-display .area-remind{display:block;overflow:visible}
 }
 /* 课表调课标记 */
 .tt-tag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:5px;background:#ffe0d4;color:#c25b37;font-size:calc(8px * var(--fs));font-weight:800;vertical-align:1px}
+/* 本周课表页 */
+.tt-week-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tt-week-nav .tt-week-label{font-size:calc(13px * var(--fs));font-weight:800;color:#5a4038;min-width:148px;text-align:center}
+.tt-week-wrap{overflow-x:auto}
+table.tt-week{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;min-width:640px}
+table.tt-week th,table.tt-week td{border:1px solid #f0e2d7;padding:7px 5px;text-align:center;font-size:calc(11.5px * var(--fs));color:#5d5257;line-height:1.5}
+table.tt-week th{background:#fff3ea;color:#7a5b4c;font-size:calc(12px * var(--fs));font-weight:800;white-space:nowrap}
+table.tt-week th.today-col{background:#ffe3d2;color:#b9573d}
+table.tt-week td{font-weight:700;background:#fffdfb}
+table.tt-week td.today-col{background:#fff5ee}
+table.tt-week td.has-tag{color:#c25b37}
+table.tt-week td.empty{color:#c9b9b2;font-weight:600}
+.tt-week-note{margin-top:10px;font-size:calc(11px * var(--fs));color:#a3949a;font-weight:600;line-height:1.7}
 /* 运行状态卡 */
 .clock-up-big{font-size:calc(27px * var(--fs));line-height:1.24;font-weight:900;color:#5a4a6e;letter-spacing:-.5px;white-space:normal;word-break:keep-all}
 .clock-cloud{margin-top:5px;font-size:calc(12px * var(--fs));font-weight:800;color:#7d6b82;display:flex;align-items:center;gap:6px}
@@ -1288,6 +1301,7 @@ background-image:radial-gradient(rgba(255,243,228,.05) 1px,transparent 1px);back
 <a href="#/remind" data-r="remind" data-page-node-id="I9CeV9QD7l7P7OJ6BfjjcL">提醒</a>
 <a href="#/journal" data-r="journal" data-class-info="1" data-page-node-id="K7rjimDPlFV8ZYH3HiZkjO">日志</a>
 <a href="#/tools" data-r="tools">工具</a>
+<a href="#/timetable" data-r="timetable">课表</a>
 <a href="#/settings" data-r="settings" data-page-node-id="wiHImlsdt3SrHHmXjvVPtK">设置</a>
 <a href="#/dev" data-r="dev">开发</a>
 </nav>
@@ -1643,9 +1657,11 @@ var CHANGELOG = [
 "首页新增“班级大屏”身份，默认在访客权限上增加作业、请假与调课修改权限；管理员可在设置页单独配置大屏权限。",
 "管理员可开关班级大屏密码准入并设置进入密码，默认关闭密码准入；登录页可勾选“记住登录”，仅在本设备保存身份（不保存密码）。",
 "16:9 等宽屏下登录卡片横向铺开，访客 / 管理员 / 班级大屏三个身份卡片改为并排显示。",
-"显示模式字号调节范围扩大到 60%–220%，新增“字号自适应”：16:9 非全屏下自动选用不滚动即可看全作业的最大字号。",
+"显示模式字号调节范围扩大到 60%–220%，便于按需放大或缩小作业文字。",
 "显示模式作业栏向上占满剩余空间，列表行距进一步收紧，科目标题改用单字（语 / 数 / 英 / 物 / 化 / 地 / 其）。",
-"显示模式恢复“卡片视图 / 列表视图”切换：卡片按科目单列铺满作业栏，沿用历史提交 b7f95aa 的实现并适配新版字号与作业显示规则。"
+"显示模式恢复“卡片视图 / 列表视图”切换：卡片按科目双列铺满作业栏，沿用历史提交 b7f95aa 的实现并适配新版字号与作业显示规则。",
+"顶部导航栏新增「课表」入口：以表格方式查看本周周一至周六课表，实时套用调课 / 改课记录，可按周切换并高亮今日列。",
+"README.md 同步补齐近期迭代记录（作业日期模式、班级大屏身份、宽屏登录、显示模式优化与本周课表）。"
 ]},
 { date:"2026-11-22", ver:"v1.19", title:"开发分栏、反馈中心与稳定性修复", items:[
 "顶部导航新增「开发」分栏：同步设置、维护与反馈集中管理，设置页与工具箱更清爽。",
@@ -1922,7 +1938,7 @@ start = prev = idx[n];
 out.push(start === prev ? LEAVE_PERIODS[start] : LEAVE_PERIODS[start] + "~" + LEAVE_PERIODS[prev]);
 return out.join("、");
 }
-var ROUTES = { home:1, board:1, leave:1, remind:1, journal:1, tools:1, settings:1, dev:1 };
+var ROUTES = { home:1, board:1, leave:1, remind:1, journal:1, tools:1, timetable:1, settings:1, dev:1 };
 var KEY = "gaoer3_classroom_v2";
 var OLD_KEY = "gaoer3_classroom_v1";
 /* ================= 工具 ================= */
@@ -2098,7 +2114,7 @@ localBackupRetry = setTimeout(function(){ localBackupRetry = null; pushLocalBack
 }
 /* 本地显示偏好：字号、显示模式字号、自动滚动 */
 /* 显示设置仅保存在本机，不随 settings 同步 */
-var DEFAULT_UI_PREFS = { theme:"warm", fontScale:1, displayFontScale:1, displayAutoFit:true, scrollOn:false, scrollSpeed:24 };
+var DEFAULT_UI_PREFS = { theme:"warm", fontScale:1, displayFontScale:1, scrollOn:false, scrollSpeed:24 };
 var UI_THEMES = [
 { key:"warm", name:"暖橙" },
 { key:"mint", name:"薄荷" },
@@ -2114,7 +2130,6 @@ var out = Object.assign({}, DEFAULT_UI_PREFS);
 out.theme = UI_THEMES.some(function(t){ return t.key === p.theme; }) ? p.theme : "warm";
 out.fontScale = Math.min(2.2, Math.max(0.6, Number(p.fontScale) || 1));
 out.displayFontScale = Math.min(2.2, Math.max(0.6, Number(p.displayFontScale) || 1));
-out.displayAutoFit = p.displayAutoFit === undefined ? true : !!p.displayAutoFit;
 out.scrollOn = !!p.scrollOn;
 out.scrollSpeed = Math.min(100, Math.max(4, Number(p.scrollSpeed) || 24));
 return out;
@@ -2141,7 +2156,6 @@ function applyUiPrefs(){
 try {
 document.documentElement.style.setProperty("--fs-base", String(uiPrefs.fontScale));
 document.documentElement.style.setProperty("--dfs", String(uiPrefs.displayFontScale));
-document.body.classList.toggle("display-auto-fit", !!uiPrefs.displayAutoFit);
 document.body.classList.remove("theme-warm","theme-mint","theme-sky","theme-rose","theme-violet");
 document.body.classList.add("theme-" + (uiPrefs.theme || "warm"));
 } catch(e){}
@@ -2161,38 +2175,6 @@ syncPrefs.strategy = ["smart","local","cloud"].indexOf(parsedSyncPrefs.strategy)
 } catch(e){}
 function saveSyncPrefs(){
 try { window.localStorage.setItem(SYNC_PREFS_KEY, JSON.stringify(syncPrefs)); } catch(e){}
-}
-/* 显示模式字号自适应：16:9 宽屏下自动选用“不滚动即可看全作业”的最大字号 */
-var autoFitTimer = null;
-function applyDisplayAutoFit(){
-  var root = document.documentElement;
-  var body = document.body;
-  if(!root || !body) return;
-  if(!body.classList.contains("board-display") || !uiPrefs.displayAutoFit || window.innerWidth <= 1080){
-    root.style.setProperty("--afs","1");
-    return;
-  }
-  var area = $("hwArea");
-  if(!area){ root.style.setProperty("--afs","1"); return; }
-  var fits = function(){ return area.scrollHeight <= area.clientHeight + 2; };
-  var lo = 0.6, hi = 2.2, i, mid;
-  root.style.setProperty("--afs", String(lo));
-  void area.scrollHeight;
-  if(!fits()){
-    root.style.setProperty("--afs","0.6");
-    return;
-  }
-  for(i = 0; i < 9; i++){
-    mid = (lo + hi) / 2;
-    root.style.setProperty("--afs", String(mid));
-    void area.scrollHeight;
-    if(fits()) lo = mid; else hi = mid;
-  }
-  root.style.setProperty("--afs", String(Math.floor(lo * 100) / 100));
-}
-function scheduleDisplayAutoFit(){
-  if(autoFitTimer) clearTimeout(autoFitTimer);
-  autoFitTimer = setTimeout(function(){ autoFitTimer = null; applyDisplayAutoFit(); }, 120);
 }
 /* 显示模式下，对超出可视区域的栏目循环滚动 */
 var autoScrollTimer = null;
@@ -3835,6 +3817,60 @@ var s = rows[i].querySelector(".state");
 if(s) s.textContent = ttRowState(i, st);
 }
 }
+/* 本周课表（工具栏「课表」页）：按表格展示周一至周六，实时套用调课/改课 */
+var ttWeekCursor = null;
+function ttWeekMonday(cursor){
+var d = parseDate(cursor) || parseDate(todayStr()) || new Date();
+var w = d.getDay();
+var back = w === 0 ? 6 : w - 1;
+return new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
+}
+function ttWeekTableHtml(){
+var mon = ttWeekMonday(ttWeekCursor);
+var today = todayStr();
+var cols = [];
+for(var w = 1; w <= 6; w++){
+var day = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + (w - 1));
+cols.push({ w:w, date:todayStr(day) });
+}
+var periods = TT_WEEK_PERIODS;
+var maxN = periods.length;
+var html = '<div class="tt-week-wrap"><table class="tt-week"><thead><tr><th>节次 / 时间</th>';
+cols.forEach(function(c){
+var isToday = c.date === today;
+html += '<th'+(isToday?' class="today-col"':'')+'>'+ttDayName(c.w)+'<br><span style="font-weight:600;font-size:calc(10px * var(--fs))">'+dateLabel(c.date)+'</span></th>';
+});
+html += '</tr></thead><tbody>';
+for(var i=0;i<maxN;i++){
+var p = periods[i];
+html += '<tr><th>'+p.n+'<br><span style="font-weight:600;font-size:calc(9px * var(--fs))">'+ttClock(p.start)+'</span></th>';
+cols.forEach(function(c){
+var isToday = c.date === today;
+var eff = ttSubjectAt(c.date, i);
+if(c.w === 6 && i >= TT_SAT_PERIODS.length) eff = { subject:"—", tag:"" };
+var cls = (isToday ? "today-col " : "") + (eff.tag ? "has-tag" : (!eff.subject || eff.subject === "—" ? "empty" : ""));
+html += '<td class="'+cls+'">'+esc(eff.subject)+(eff.tag?'<span class="tt-tag">'+esc(eff.tag)+'</span>':'')+'</td>';
+});
+html += '</tr>';
+}
+html += '</tbody></table></div>';
+return html;
+}
+function renderTimetable(){
+var mon = ttWeekMonday(ttWeekCursor);
+var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+return '<div class="page-hd"><div class="ico orange">📅</div><div><h1>本周课表</h1><p>表格查看本周课程 · 自动同步调课与改课信息</p></div></div>'
++ '<section class="card">'
++ '<div class="tt-week-nav">'
++ '<button class="btn ghost tiny" data-act="ttWeekPrev">← 上一周</button>'
++ '<span class="tt-week-label">'+dateLabel(todayStr(mon))+' – '+dateLabel(todayStr(sun))+'</span>'
++ '<button class="btn ghost tiny" data-act="ttWeekNext">下一周 →</button>'
++ '<button class="btn tiny" data-act="ttWeekToday">回到本周</button>'
++ '</div>'
++ ttWeekTableHtml()
++ '<p class="tt-week-note">课表按周一至周五九节、周六六节展示（周六第七至九节无课）；已登记的对调 / 改课会实时套用到对应日期与节次，并标注“调课 / 改课”。今日列以浅橙高亮。</p>'
++ '</section>';
+}
 function viewHome(){
 var now = beijingDate();
 var h = now.getUTCHours();
@@ -5137,7 +5173,7 @@ var linkCard = '<section class="card link-card">'
 + '</section>';
 return '<div class="page-hd">'
 + '<div class="ico purple" data-egg-doubao="1">🧰</div><div><h1>工具箱</h1>'
-+ '<p>课堂随手用：幸运星、随机数、常用链接、回声洞</p></div>'
++ '<p>课堂随手用：幸运星、随机数、常用链接、回声洞；本周课表请点顶部「课表」</p></div>'
 + '</div>'
 + '<div class="tools-grid">'
 +   '<section class="card">'
@@ -5375,13 +5411,12 @@ var displayCard = '<section class="card" style="margin-top:16px">'
 +     '<div class="pref-row"><label>显示模式字号</label><div class="pref-line">'
 +       '<input type="range" id="displayFontScale" min="0.6" max="2.2" step="0.05" value="'+uiPrefs.displayFontScale+'">'
 +       '<span class="pref-val" id="displayFontScaleVal">'+Math.round(uiPrefs.displayFontScale*100)+'%</span></div></div>'
-+     '<div class="pref-row"><label>显示模式字号自适应</label><label class="pref-check"><input type="checkbox" id="displayAutoFit"'+(uiPrefs.displayAutoFit?' checked':'')+'> 自动选用单屏最大可读字号</label></div>'
 +     '<div class="pref-row"><label>显示模式滚动</label><label class="pref-check"><input type="checkbox" id="scrollOn"'+(uiPrefs.scrollOn?' checked':'')+'> 自动循环滚动</label></div>'
 +     '<div class="pref-row"><label>滚动速度</label><div class="pref-line">'
 +       '<input type="range" id="scrollSpeed" min="4" max="100" step="2" value="'+uiPrefs.scrollSpeed+'">'
 +       '<span class="pref-val" id="scrollSpeedVal">'+uiPrefs.scrollSpeed+' px/s</span></div></div>'
 +   '</div>'
-+   '<p class="pref-note">显示模式字号只在「今日总览 · 显示模式」生效；开启自适应后会在 16:9 非全屏下自动选用“不滚动即可看全作业”的最大字号。自动滚动用于内容超出单屏的栏目。数据备份与云同步已移至「开发」分栏。</p>'
++   '<p class="pref-note">显示模式字号只在「今日总览 · 显示模式」生效；自动滚动用于内容超出单屏的栏目。数据备份与云同步已移至「开发」分栏。</p>'
 + '</section>';
 return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</div><div><h1>设置</h1><p>'+(canSet?"班级信息、档案与权限":(canStudents?roleLabel()+" · 可修改学生档案":roleLabel()+" · 设置只读"))+'</p></div></div>'
 + note
@@ -5592,13 +5627,13 @@ else if(r === "leave") html = renderLeave();
 else if(r === "remind") html = renderRemind();
 else if(r === "journal") html = renderJournal();
 else if(r === "tools") html = renderTools();
+else if(r === "timetable") html = renderTimetable();
 else if(r === "settings") html = renderSettings();
 else if(r === "dev") html = renderDev();
 box.innerHTML = html;
 restoreDrafts();
 if(r === "home") updateHomeClock();
 document.body.classList.toggle("board-display", r === "board" && boardDisplay);
-if(r === "board" && boardDisplay) applyDisplayAutoFit(); else document.documentElement.style.setProperty("--afs","1");
 setActiveNav(r);
 renderTop();
 afterRender(r);
@@ -5799,14 +5834,6 @@ dfs.addEventListener("input", function(){
 uiPrefs.displayFontScale = Math.min(2.2, Math.max(0.6, Number(dfs.value) || 1));
 var v = $("displayFontScaleVal"); if(v) v.textContent = Math.round(uiPrefs.displayFontScale*100)+"%";
 applyUiPrefs(); saveUiPrefs();
-});
-}
-var af = $("displayAutoFit");
-if(af){
-af.addEventListener("change", function(){
-uiPrefs.displayAutoFit = !!af.checked;
-saveUiPrefs();
-applyDisplayAutoFit();
 });
 }
 var sc = $("scrollOn");
@@ -6518,6 +6545,14 @@ case "journalCalPrev":
 shiftJournalCal(-1);
 renderPage();
 break;
+case "ttWeekPrev":
+case "ttWeekNext":
+case "ttWeekToday":
+var mon0 = ttWeekMonday(ttWeekCursor);
+if(el.getAttribute("data-act") === "ttWeekToday") ttWeekCursor = null;
+else ttWeekCursor = todayStr(new Date(mon0.getFullYear(), mon0.getMonth(), mon0.getDate() + (el.getAttribute("data-act") === "ttWeekNext" ? 7 : -7)));
+renderPage();
+break;
 case "journalCalNext":
 shiftJournalCal(1);
 renderPage();
@@ -6557,7 +6592,6 @@ break;
 case "toggleBoardHwLayout":
 boardHwLayout = boardHwLayout === "cards" ? "list" : "cards";
 renderPage();
-if(boardDisplay) applyDisplayAutoFit();
 break;
 case "hwAddOpen":
 if(!canEdit("homework")) break;
@@ -7152,7 +7186,6 @@ archiveAll();
 currentRoute = hashRoute() || "home";
 try { if(!window.location.hash) window.location.hash = "#/home"; } catch(e){}
 bindGlobal();
-window.addEventListener("resize", function(){ if(boardDisplay) scheduleDisplayAutoFit(); });
 bindLogin();
 bindEgg();
 bindRoster();
