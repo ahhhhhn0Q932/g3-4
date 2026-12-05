@@ -1577,21 +1577,21 @@ if(!b.year) b.year = src.year;
 });
 s.settings.birthdayVersion = BIRTHDAY_VERSION;
 }
-/* 作业日期模式：截止日期 = 填写的日期就是截止日；提交日期 = 填写的日期是提交日（截止日=提交日前一天）。
-   两种模式都从布置当天显示到“填写的日期”当天，不会提前一天消失。 */
+/* 作业日期模式：填写的日期永远是“截止日”，提交日固定为截止日的后一天（12.5 截止 → 12.6 提交）。
+   两种模式都只影响标签显示：截止日期模式显示“截止 12月5日”，提交日期模式显示“提交 12月6日”。
+   作业的显示区间与模式无关，永远是“布置当天 → 截止日当天”，不会显示到提交日。 */
 function homeworkMode(){ return store.settings && store.settings.homeworkDateMode === "submit" ? "submit" : "due"; }
-/* 作业的截止日：截止模式=所填日期；提交模式=所填提交日的前一天 */
-function hwDeadlineOf(hw){
- var end = (hw && (hw.due || hw.date)) || "";
- if(!end) return "";
- return homeworkMode() === "submit" ? shiftDateStr(end, -1) : end;
+/* 作业的截止日：恒等于填写的日期（与显示模式无关） */
+function hwDeadlineOf(hw){ return (hw && (hw.due || hw.date)) || ""; }
+/* 作业的提交日：截止日的后一天（与显示模式无关） */
+function hwSubmitDateOf(hw){
+ var end = hwDeadlineOf(hw);
+ return end ? shiftDateStr(end, 1) : "";
 }
-/* 作业的提交日：提交模式=所填日期；截止模式=所填截止日当天 */
-function hwSubmitDateOf(hw){ return (hw && (hw.due || hw.date)) || ""; }
-/* 作业在指定日期是否该显示：布置当天起，一直显示到所填日期当天（截止日 / 提交日） */
+/* 作业在指定日期是否该显示：布置当天起，一直显示到截止日当天（与显示模式无关） */
 function homeworkVisibleOn(h, date){
  if(!h || !h.date || !date) return false;
- var end = hwSubmitDateOf(h) || h.date;
+ var end = hwDeadlineOf(h) || h.date;
  return h.date <= date && end >= date;
 }
 var CHANGELOG = [
@@ -1599,7 +1599,7 @@ var CHANGELOG = [
 "班级大屏可在今日总览与请假页直接修改应到 / 实到：点名权限统一由「请假登记」权限控制，管理员与班级大屏都可点名，访客仍只读。",
 "设置页「身份与权限」合并为单个界面：左上角下拉框选择「访客」或「班级大屏」，下方只显示所选身份的权限复选框，两个身份共用同一个保存按钮，节省纵向空间。",
 "首页「近期生日」取消人数上限：未来 60 天内过生日的同学全部显示（超出卡片高度时可在卡片内滚动查看）。",
-"修复「提交日期」模式的日期计算：作业从布置当天一直显示到所填日期当天；选「提交日期」时填的是提交日，截止日自动取它的前一天（如 12.6 提交、12.5 截止），作业标签同时显示截止与提交两个日期。",
+"统一「作业时间」日期语义：填写的日期永远是截止日，提交日固定为截止日的后一天（如 12.5 截止即 12.6 提交）；显示截止日期时标签写“截止 12月5日”，显示提交日期时标签写“提交 12月6日”。作业的显示区间与模式无关，始终从布置当天显示到截止日，不会显示到提交日。",
 "修复显示模式卡片视图回看过去日期时点击无反应：历史日期也按卡片视图渲染，并可正常切换与回看。",
 "显示模式作业标题不再用省略号截断：一行放不下时自动换行，完整显示作业内容。",
 "显示模式「每日提醒」的截止日期改到内容右侧并排显示，不再单独占一行；新增「每日提醒字号」独立调节滑块（60%–220%），与整体字号分开控制。",
@@ -1612,7 +1612,7 @@ var CHANGELOG = [
 ]},
 { date:"2026-11-29", ver:"v1.20", title:"作业日期模式、班级大屏身份与记住登录", items:[
 "设置新增“作业时间”选项：可切换“截止日期”与“提交日期”，并附显示规则说明。",
-"截止日期模式：作业从布置当天显示到所填日期当天；提交日期模式：填的是提交日，截止日自动取前一天，作业显示到提交日当天（v1.21 修正计算逻辑）。",
+"截止日期模式：作业从布置当天显示到所填日期当天；提交日期模式：填写的仍是截止日，只是标签显示成截止日的后一天（提交日），作业同样只显示到截止日（v1.21 修正计算逻辑）。",
 "切换只影响今日总览与显示模式的作业显示，不改变每日提醒的截止计算方式。",
 "首页新增“班级大屏”身份，默认在访客权限上增加作业、请假与调课修改权限；管理员可在设置页单独配置大屏权限。",
 "管理员可开关班级大屏密码准入并设置进入密码，默认关闭密码准入；登录页可勾选“记住登录”，仅在本设备保存身份（不保存密码）。",
@@ -4196,15 +4196,17 @@ meta += '<span class="hw-chip" title="建议时长 '+esc(hw.minutes)+' 分钟">'
 }
 var due = hw.due || hw.date || "";
 if(due && due !== hw.date){
+/* 填写的日期永远是截止日；提交日期模式只是把标签换成“截止日的后一天”，显示区间不变 */
 var submit = homeworkMode() === "submit";
 var deadline = hwDeadlineOf(hw) || due;
 var submitDate = hwSubmitDateOf(hw) || due;
-var over = submitDate < todayStr();
-var dueShort = due.slice(5).replace("-", "/");
-var chipTitle = submit ? ("截止日期 "+deadline+" · 提交日期 "+submitDate) : ("截止日期 "+due);
+var over = deadline < todayStr();
+var deadlineShort = deadline.slice(5).replace("-", "/");
+var submitShort = submitDate.slice(5).replace("-", "/");
+var chipTitle = submit ? ("提交日期 "+submitDate+"（截止日期 "+deadline+"）") : ("截止日期 "+deadline);
 meta += '<span class="hw-chip due'+(over ? " over" : "")+'" title="'+esc(chipTitle)+'">'
-+ '<span class="hw-long">'+(submit ? '截止 '+esc(dateLabel(deadline))+' · 交 '+esc(dateLabel(submitDate)) : '截止 '+esc(dateLabel(due)))+'</span>'
-+ '<span class="hw-short">'+(submit ? '交'+dueShort : '截止'+dueShort)+'</span>'
++ '<span class="hw-long">'+(submit ? '提交 '+esc(dateLabel(submitDate)) : '截止 '+esc(dateLabel(deadline)))+'</span>'
++ '<span class="hw-short">'+(submit ? '提交'+submitShort : '截止'+deadlineShort)+'</span>'
 + '</span>';
 }
 return '<div class="hw-item" style="--c:'+color+'">'
@@ -4223,7 +4225,7 @@ return '<div class="hw-add-panel" data-sub="'+esc(sub)+'">'
 + '<input type="text" class="hw-add-title" id="hwAddTitle" maxlength="200" placeholder="写'+esc(sub)+'作业内容，回车添加">'
 + '<div class="hw-add-fields">'
 +   '<label>建议时长 <input type="number" id="hwAddMin" min="1" max="600" step="5" placeholder="30"> 分钟</label>'
-+   '<label><input type="checkbox" id="hwAddDueChk"> '+(homeworkMode()==="submit"?"提交日期":"截止日期")+'</label>'
++   '<label><input type="checkbox" id="hwAddDueChk"> 截止日期'+(homeworkMode()==="submit"?'（提交日为次日）':'')+'</label>'
 +   '<input type="date" id="hwAddDue" value="'+t+'" min="'+t+'" disabled>'
 + '</div>'
 + '<div class="hw-add-actions">'
@@ -4238,7 +4240,7 @@ return '<div class="subj-chip">'+esc(boardDisplay ? subjectShort(sub) : sub)+'</
 function renderHwArea(){
 var today = todayStr();
 var editable = canEdit("homework");
-/* 按“作业时间”模式显示：两种模式都从布置当天显示到所填日期当天 */
+/* 作业显示区间与模式无关：从布置当天一直显示到截止日当天（提交日不参与显示判断） */
 var arr = store.homeworks.filter(function(h){ return homeworkVisibleOn(h, today); });
 /* 只按录入先后排：新的排在下面，像一条随手记的清单 */
 arr.sort(function(a,b){ return (a.created||0) - (b.created||0); });
@@ -4426,7 +4428,7 @@ return (boardDisplay ? toolsHtml : headHtml)
 +   '<section class="card area-hw">'
 +     '<div class="card-hd"><div class="ico blue">📚</div><h2>每日作业</h2><span class="sub">'+(isToday?(canHw?"按科目分组":"按科目分组 · 只读"):"历史记录 · 只读")+'</span></div>'
 +     '<div id="hwArea"'+(boardDisplay?' class="'+(boardHwLayout==="cards"?"hw-cards":"hw-list")+'"':'')+'>'+((boardDisplay && boardHwLayout === "cards") ? renderHwCards(vd) : (isToday ? renderHwArea() : renderHwHistory(vd)))+'</div>'
-+     (isToday && !boardDisplay ? '<div class="hw-weekend-note">📌 周末作业请标注好'+(homeworkMode()==="submit"?"提交日期":"截止日期")+'</div>' : '')
++     (isToday && !boardDisplay ? '<div class="hw-weekend-note">📌 周末作业请标注好截止日期'+(homeworkMode()==="submit"?'（提交日为次日）':'')+'</div>' : '')
 +   '</section>'
 +   renderBoardCalendar()
 +   '<section class="card area-remind mini">'
@@ -5566,10 +5568,10 @@ return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</d
 +     '</div>'
 +     '<div><label class="fl">作业时间</label>'
 +       '<select id="setHwDateMode"'+dis+'>'
-+         '<option value="due"'+(homeworkMode()==="due"?' selected':'')+'>截止日期（填写截止的那天）</option>'
-+         '<option value="submit"'+(homeworkMode()==="submit"?' selected':'')+'>提交日期（填写要交的那天）</option>'
++         '<option value="due"'+(homeworkMode()==="due"?' selected':'')+'>显示截止日期</option>'
++         '<option value="submit"'+(homeworkMode()==="submit"?' selected':'')+'>显示提交日期</option>'
 +       '</select>'
-+       '<p class="pref-desc">截止日期：填写的就是截止日，作业从布置当天显示到这一天。提交日期：填写的是提交日，截止日自动取它的前一天（如 12.6 提交即 12.5 截止），作业一直显示到提交日当天。此选项只影响作业显示与标签，不改变每日提醒的计算方式。</p>'
++       '<p class="pref-desc">无论选哪种，填写的日期都表示“截止日”，作业都会一直显示到截止日当天（不会显示到提交日）。区别只在标签：显示截止日期时标签写“截止 12月5日”；显示提交日期时标签写提交日，即截止日的后一天“提交 12月6日”（自动加 1 天）。此选项只影响标签显示，不改变每日提醒的计算方式。</p>'
 +     '</div>'
 +   '</div>'
 +   (canSet ? '<button class="btn" data-act="saveSet" style="margin-top:12px">保存设置</button>' : '')
