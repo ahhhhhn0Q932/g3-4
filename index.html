@@ -470,7 +470,7 @@ padding:7px 4px;text-align:center;line-height:1.1;
 .lv-stat.big span{font-size:calc(11.5px * var(--fs));margin-top:5px}
 .remind-list{display:flex;flex-direction:column;gap:6px}
 .remind-item{
-display:flex;gap:7px;font-size:calc(11.8px * var(--fs));font-weight:600;color:#5d4c52;line-height:1.5;
+display:flex;gap:7px;font-size:calc(11.8px * var(--fs) * var(--rfs,1));font-weight:600;color:#5d4c52;line-height:1.5;
 padding:7px 9px;border-radius:11px;background:linear-gradient(100deg,#fff8ec,#fffdf8);border:1px solid #f8ecdb;
 cursor:pointer;transition:.16s;
 }
@@ -478,7 +478,8 @@ cursor:pointer;transition:.16s;
 .remind-item .rd{width:6px;height:6px;border-radius:50%;background:#f0b34a;flex:none;margin-top:6px}
 .remind-item.done{opacity:.5}
 .remind-item.done .rm-text{text-decoration:line-through}
-.remind-item .rm-due-tip{margin-left:auto;padding-left:10px;color:#c08a4a;font-size:calc(10.5px * var(--fs));font-weight:700;white-space:nowrap}
+.remind-item .rm-text{flex:1;min-width:0;word-break:break-word}
+.remind-item .rm-due-tip{flex:none;padding-left:8px;color:#c08a4a;font-size:calc(10.5px * var(--fs) * var(--rfs,1));font-weight:700;white-space:nowrap}
 .rm-due-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border:1px dashed #f3ddc4;border-radius:11px;background:#fffaf3}
 .rm-due-row label{display:inline-flex;align-items:center;gap:6px;font-size:calc(12px * var(--fs));font-weight:700;color:#7d6b70;cursor:pointer}
 .rm-due-row input[type=date]{width:154px;padding:6px 8px;font-size:calc(12px * var(--fs))}
@@ -666,6 +667,8 @@ position:relative;
 .msg-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .msg-who{font-size:calc(12.5px * var(--fs));font-weight:800;color:#c06a4a}
 .msg-time{font-size:calc(10.5px * var(--fs));color:#b4a5aa;font-weight:700;margin-left:auto;font-variant-numeric:tabular-nums}
+.msg-del{flex:none;border:none;background:transparent;color:#d9b6bb;font-size:calc(11px * var(--fs));font-weight:800;line-height:1;padding:2px 4px;border-radius:6px;cursor:pointer;transition:.15s}
+.msg-del:hover{background:#ffe8ec;color:#d6547a}
 .msg-tx{font-size:calc(13px * var(--fs));color:#5d5257;font-weight:600;white-space:pre-wrap;word-break:break-word;line-height:1.65}
 .footbar{
 margin-top:26px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
@@ -1083,9 +1086,9 @@ body.board-display .hw-cols{display:block}
 body.board-display .hw-col{display:block}
 body.board-display .subj-group{grid-template-columns:40px minmax(0,1fr);gap:8px;padding:0 0 2px;margin:0 0 2px;border:0;break-inside:avoid}
 body.board-display .subj-chip{font-size:calc(15px * var(--fs));padding:2px 2px;border-radius:8px}
-body.board-display .hw-item{background:none!important;border:0!important;box-shadow:none!important;padding:1px 8px 1px 12px!important;margin:0!important;border-radius:0!important;gap:8px;min-height:0;white-space:nowrap}
-body.board-display .hw-title,body.board-display .hw-title-input{font-size:calc(15px * var(--fs));line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.board-display .hw-body{min-width:0;flex:1;overflow:hidden;padding-left:2px}
+body.board-display .hw-item{background:none!important;border:0!important;box-shadow:none!important;padding:1px 8px 1px 12px!important;margin:0!important;border-radius:0!important;gap:8px;min-height:0;white-space:normal}
+body.board-display .hw-title,body.board-display .hw-title-input{font-size:calc(15px * var(--fs));line-height:1.25;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+body.board-display .hw-body{min-width:0;flex:1;overflow:visible;padding-left:2px}
 body.board-display .hw-title-input{background:transparent;padding:2px 0;border:0;margin-left:0;width:100%;line-height:1.6}
 body.board-display .hw-meta{gap:5px}
 body.board-display .hw-chip{background:none;border:0;padding:0;font-size:calc(9.5px * var(--fs))}
@@ -1093,6 +1096,11 @@ body.board-display .hw-body{gap:0}
 body.board-display .hw-del,body.board-display .hw-tail,body.board-display .hw-add-panel{display:none!important}
 body.board-display .area-leave .mini-empty{margin-top:2px}
 body.board-display .area-remind .remind-list{max-height:none;flex:1;min-height:0;overflow-y:auto;margin-top:8px}
+/* 显示模式：每日提醒的截止日期改为跟在正文末尾同行排列，避免大字号下占掉一整列 */
+body.board-display .remind-item{display:block;padding:6px 9px}
+body.board-display .remind-item .rd{display:inline-block;vertical-align:middle;margin:0 6px 0 0}
+body.board-display .remind-item .rm-text{display:inline}
+body.board-display .remind-item .rm-due-tip{display:inline;padding-left:6px;white-space:normal;word-break:keep-all}
 body.board-display .board-tools{position:fixed;z-index:60;right:18px;top:10px;display:flex;gap:7px;align-items:center}
 body.board-display .board-exit{position:static}
 /* 显示模式卡片视图：占满作业栏并沿高度滚动；16:9 下双列排布 */
@@ -1521,73 +1529,12 @@ var GUEST_PERM_LABELS = [
 { k:"journal", t:"班级日志", d:"写留言" },
 { k:"tools", t:"工具箱", d:"幸运星、随机数" }
 ];
-/* 2024级4班学生名单（仅姓名，来自班级名单） */
+/* 学生名单不再内置在静态网页里：成员信息统一来自云端同步的数据（或本机已保存的数据），
+   避免开源仓库 / 网页源码泄露班级同学姓名与生日。 */
 var ROSTER_VERSION = "2024-4";
 var BIRTHDAY_VERSION = "2024-4-birthdays";
-var ROSTER_NAMES = [
-"蔡仁杰","曹亦歆","陈思哲","单浩然","邓妍","董劲杰","顾寅秋","顾优","杭天润",
-"李沐瑶","李泽昊","林可馨","凌霄翮","刘倾城","刘奕呈","刘濯尘","刘子墨","芦星怡",
-"罗铭绪","马峻熙","孟凡","糜佳烨","秦羽宸","瞿佳齐","沈思骐","史涵君","史天爻",
-"史轩铭","宋泰阳","宋一鸣","宋梓牧","孙芑涵","王粲尧","王晗","王梓恒","吴嘉艺",
-"吴宇彤","徐筠然","杨季布","杨子轩","叶思媛","易婧萱","张景天","张开","张天慧",
-"张文捷","章梁辰","赵晋涵","赵睿","周景明","周澜","周庆尧","周心妍","周芷澜","周子越"
-];
-var ROSTER_BIRTHDAYS = {
-"周庆尧": { md:"01-06", year:2009 },
-"林可馨": { md:"01-16", year:2009 },
-"杨子轩": { md:"01-07", year:2009 },
-"张开": { md:"01-12", year:2009 },
-"赵晋涵": { md:"01-06", year:2009 },
-"孟凡": { md:"01-22", year:2009 },
-"刘子墨": { md:"01-05", year:2009 },
-"曹亦歆": { md:"01-05", year:2009 },
-"马峻熙": { md:"01-05", year:2009 },
-"张天慧": { md:"02-22", year:2009 },
-"李泽昊": { md:"02-08", year:2009 },
-"罗铭绪": { md:"03-12", year:2009 },
-"董劲杰": { md:"03-05", year:2009 },
-"秦羽宸": { md:"03-14", year:2009 },
-"刘濯尘": { md:"03-27", year:2009 },
-"凌霄翮": { md:"03-02", year:2009 },
-"周心妍": { md:"05-26", year:2009 },
-"周子越": { md:"05-11", year:2009 },
-"王梓恒": { md:"05-06", year:2009 },
-"张文捷": { md:"06-14", year:2009 },
-"陈思哲": { md:"06-18", year:2009 },
-"邓妍": { md:"07-06", year:2009 },
-"孙芑涵": { md:"07-14", year:2009 },
-"宋一鸣": { md:"07-17", year:2009 },
-"徐筠然": { md:"07-01", year:2009 },
-"宋梓牧": { md:"07-26", year:2009 },
-"易婧萱": { md:"07-20", year:2009 },
-"单浩然": { md:"08-31", year:2009 },
-"赵睿": { md:"08-26", year:2009 },
-"周芷澜": { md:"08-07", year:2009 },
-"糜佳烨": { md:"08-12", year:2009 },
-"顾优": { md:"08-08", year:2009 },
-"章梁辰": { md:"08-12", year:2009 },
-"杨季布": { md:"08-18", year:2009 },
-"张景天": { md:"09-18", year:2008 },
-"周景明": { md:"09-16", year:2008 },
-"吴嘉艺": { md:"09-20", year:2008 },
-"史涵君": { md:"09-26", year:2008 },
-"蔡仁杰": { md:"09-01", year:2008 },
-"宋泰阳": { md:"10-17", year:2008 },
-"叶思媛": { md:"10-14", year:2008 },
-"刘倾城": { md:"10-02", year:2009 },
-"王晗": { md:"10-10", year:2008 },
-"周澜": { md:"10-01", year:2008 },
-"李沐瑶": { md:"11-16", year:2008 },
-"杭天润": { md:"11-25", year:2008 },
-"吴宇彤": { md:"11-01", year:2008 },
-"史轩铭": { md:"11-25", year:2008 },
-"顾寅秋": { md:"11-13", year:2008 },
-"史天爻": { md:"12-25", year:2007 },
-"刘奕呈": { md:"12-23", year:2008 },
-"芦星怡": { md:"12-16", year:2008 },
-"瞿佳齐": { md:"12-21", year:2008 },
-"王粲尧": { md:"12-01", year:2008 },
-};
+var ROSTER_NAMES = [];
+var ROSTER_BIRTHDAYS = {};
 var TEACHER_SUBJECTS = ["语文","数学","英语","物理","化学","地理","其他"];
 var TEACHER_ROLES = ["任课教师","班主任"];
 function defaultStudents(){
@@ -1596,18 +1543,14 @@ var b = ROSTER_BIRTHDAYS[n] || {};
 return { id:"stu_" + (i + 1), name:n, md:b.md || "", year:b.year || 0, wish:"" };
 });
 }
+/* 任课教师同样不内置在网页里，改为在「学生与教师」里自行添加，或由云端同步带入 */
 function defaultTeachers(){
-return [
-{ id:"tea_chn", name:"孟娜", subject:"语文", role:"任课教师", md:"", year:0, wish:"" },
-{ id:"tea_mat", name:"黄韡", subject:"数学", role:"任课教师", md:"", year:0, wish:"" },
-{ id:"tea_eng", name:"陈莉", subject:"英语", role:"任课教师", md:"", year:0, wish:"" },
-{ id:"tea_phy", name:"陈佳彬", subject:"物理", role:"任课教师", md:"", year:0, wish:"" },
-{ id:"tea_chem", name:"赵瑞鑫", subject:"化学", role:"任课教师", md:"", year:0, wish:"" },
-{ id:"tea_geo", name:"马晓琦", subject:"地理", role:"班主任", md:"", year:0, wish:"" }
-];
+return [];
 }
-/* 把名单一次导入学生档案：保留同名学生的生日/祝福，移除名单外旧测试数据 */
+/* 把名单一次导入学生档案：名单已移除（改为云端同步），这里只在仍有内置名单时执行，
+   避免把用户已有的学生档案清空 */
 function applyRoster(s){
+if(!ROSTER_NAMES.length) return;
 var old = {};
 (s.birthdays || []).forEach(function(b){ if(b && b.name) old[b.name] = b; });
 s.birthdays = ROSTER_NAMES.map(function(n, i){
@@ -1625,13 +1568,8 @@ s.settings.classSize = s.birthdays.length;
 }
 /* 只补生日，不替换名单；保留用户已填写的生日与祝福 */
 function applyBirthdays(s){
-var fixes = { "凌霄翩":"凌霄翮", "孙苡涵":"孙芑涵" };
+if(!Object.keys(ROSTER_BIRTHDAYS).length) return;
 (s.birthdays || []).forEach(function(b){
-if(fixes[b.name]){
-var oldName = b.name;
-b.name = fixes[b.name];
-(s.leaves || []).forEach(function(l){ if(l.name === oldName) l.name = b.name; });
-}
 var src = ROSTER_BIRTHDAYS[b.name];
 if(!src) return;
 if(!b.md) b.md = src.md;
@@ -1639,24 +1577,42 @@ if(!b.year) b.year = src.year;
 });
 s.settings.birthdayVersion = BIRTHDAY_VERSION;
 }
-/* 作业日期模式：截止日期 = 日期当天显示；提交日期 = 日期前一天显示。只影响作业，不影响每日提醒 */
+/* 作业日期模式：截止日期 = 填写的日期就是截止日；提交日期 = 填写的日期是提交日（截止日=提交日前一天）。
+   两种模式都从布置当天显示到“填写的日期”当天，不会提前一天消失。 */
 function homeworkMode(){ return store.settings && store.settings.homeworkDateMode === "submit" ? "submit" : "due"; }
-/* 作业在指定日期是否该显示：due 模式显示到截止当天；submit 模式提前一天显示，截止当天不再显示 */
+/* 作业的截止日：截止模式=所填日期；提交模式=所填提交日的前一天 */
+function hwDeadlineOf(hw){
+ var end = (hw && (hw.due || hw.date)) || "";
+ if(!end) return "";
+ return homeworkMode() === "submit" ? shiftDateStr(end, -1) : end;
+}
+/* 作业的提交日：提交模式=所填日期；截止模式=所填截止日当天 */
+function hwSubmitDateOf(hw){ return (hw && (hw.due || hw.date)) || ""; }
+/* 作业在指定日期是否该显示：布置当天起，一直显示到所填日期当天（截止日 / 提交日） */
 function homeworkVisibleOn(h, date){
  if(!h || !h.date || !date) return false;
- var end = h.due || h.date;
- if(homeworkMode() === "submit"){
-   var pd = parseDate(end);
-   if(!pd) return h.date <= date && end >= date;
-   var showDate = todayStr(new Date(pd.getFullYear(), pd.getMonth(), pd.getDate() - 1));
-   return h.date <= date && date <= showDate;
- }
+ var end = hwSubmitDateOf(h) || h.date;
  return h.date <= date && end >= date;
 }
 var CHANGELOG = [
+{ date:"2026-12-05", ver:"v1.21", title:"权限合并、作业日期逻辑、显示模式与安全加固", items:[
+"班级大屏可在今日总览与请假页直接修改应到 / 实到：点名权限统一由「请假登记」权限控制，管理员与班级大屏都可点名，访客仍只读。",
+"设置页「身份与权限」合并为单个界面：左上角下拉框选择「访客」或「班级大屏」，下方只显示所选身份的权限复选框，两个身份共用同一个保存按钮，节省纵向空间。",
+"首页「近期生日」取消人数上限：未来 60 天内过生日的同学全部显示（超出卡片高度时可在卡片内滚动查看）。",
+"修复「提交日期」模式的日期计算：作业从布置当天一直显示到所填日期当天；选「提交日期」时填的是提交日，截止日自动取它的前一天（如 12.6 提交、12.5 截止），作业标签同时显示截止与提交两个日期。",
+"修复显示模式卡片视图回看过去日期时点击无反应：历史日期也按卡片视图渲染，并可正常切换与回看。",
+"显示模式作业标题不再用省略号截断：一行放不下时自动换行，完整显示作业内容。",
+"显示模式「每日提醒」的截止日期改到内容右侧并排显示，不再单独占一行；新增「每日提醒字号」独立调节滑块（60%–220%），与整体字号分开控制。",
+"修复班级日志需等新留言输入后才刷新的问题：日志改为实时读取当前数据，云端同步后立即显示最新留言。",
+"班级日志留言可删除：作者本人或管理员可删除留言（软删除，其他人不再看到），并在留言后显示删除按钮。",
+"移除网页内硬编码的学生名单与教师名单：成员信息改为只从云端同步数据读取，避免 GitHub 开源仓库与网页源码泄露姓名、生日等隐私。",
+"云端同步加固：两次请求至少间隔 5 秒、失败自动指数退避（最长 5 分钟）、默认轮询间隔由 60 秒延长到 120 秒，自动同步复用同一次拉取结果，降低被恶意刷新耗尽 Supabase 免费额度的风险。",
+"说明：静态网页中的 Supabase publishable key 必然对访问者可见，本次按需求未增加访问码，读取侧防护有限，详见 supabase-schema.sql 头部注释的已知风险说明。",
+"README.md 同步本次迭代记录。"
+]},
 { date:"2026-11-29", ver:"v1.20", title:"作业日期模式、班级大屏身份与记住登录", items:[
 "设置新增“作业时间”选项：可切换“截止日期”与“提交日期”，并附显示规则说明。",
-"截止日期模式：作业从布置当天显示到日期当天；提交日期模式：作业在日期前一天显示，日期当天不再显示。",
+"截止日期模式：作业从布置当天显示到所填日期当天；提交日期模式：填的是提交日，截止日自动取前一天，作业显示到提交日当天（v1.21 修正计算逻辑）。",
 "切换只影响今日总览与显示模式的作业显示，不改变每日提醒的截止计算方式。",
 "首页新增“班级大屏”身份，默认在访客权限上增加作业、请假与调课修改权限；管理员可在设置页单独配置大屏权限。",
 "管理员可开关班级大屏密码准入并设置进入密码，默认关闭密码准入；登录页可勾选“记住登录”，仅在本设备保存身份（不保存密码）。",
@@ -1690,7 +1646,7 @@ var CHANGELOG = [
 "设置新增主题色、全局字号、显示模式字号、仅每日提醒自动循环滚动与滚动速度调节；显示设置仅保存在本机，不同步云端。",
 "每日提醒新增“调课提醒”：对调模式交换两节课；改课模式只修改某天某节的新科目，保存后更新课表并标记“改课”，记录进入班级日志与云同步。",
 "双击学生档案标题图标可全班锁定/解锁档案；锁定后只能修改生日祝福，不能增删改学生。",
-"学生档案生日已按《4班生日.xlsx》自动补全 54 人；沈思骐生日在表格中缺失，保留空白待补。",
+"学生档案生日已按班级生日表自动补全；个别同学生日在表格中缺失的保留空白待补。",
 "工具箱新增“常用链接”：可添加名称与网址并点击直达，内置“地理一轮复习资料-百度网盘”；默认仅管理员可修改，可在访客权限中开放。",
 "显示模式作业左侧分隔条恢复对应科目主题色；生日庆祝动画播放期间重复点击不再重播，直到本轮结束。",
 "仪表盘主卡改为网站运行状态与云端状态，北京时间移至下方显示。",
@@ -1827,6 +1783,23 @@ var cloudSuppress = false;
 var cloudSnapLeaves = null;
 var cloudSnapMessages = null;
 var cloudLastError = "";
+/* 防止有人反复刷新/脚本狂刷接口把 Supabase 免费额度耗光：
+   两次云端请求之间至少间隔 5 秒；连续失败按指数退避（最长 5 分钟）。 */
+var cloudNextAllowed = 0;
+var cloudFailStreak = 0;
+function cloudGateOpen(force){
+if(force) return true;
+return Date.now() >= cloudNextAllowed;
+}
+function cloudGateOk(){
+cloudFailStreak = 0;
+cloudNextAllowed = Date.now() + 5000;
+}
+function cloudGateFail(){
+cloudFailStreak = Math.min(6, cloudFailStreak + 1);
+var wait = Math.min(300000, 10000 * Math.pow(2, cloudFailStreak));
+cloudNextAllowed = Date.now() + wait;
+}
 var syncDir = "up";
 var syncRemote = null;
 var syncRemoteRev = 0;
@@ -1975,6 +1948,12 @@ var A = new Date(a.getFullYear(), a.getMonth(), a.getDate());
 var B = new Date(b.getFullYear(), b.getMonth(), b.getDate());
 return Math.round((A-B)/86400000);
 }
+/* 日期字符串（YYYY-MM-DD）平移 n 天 */
+function shiftDateStr(s, n){
+var d = parseDate(s);
+if(!d) return s || "";
+return todayStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() + (Number(n)||0)));
+}
 function esc(s){
 return String(s==null?"":s)
 .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
@@ -2051,6 +2030,10 @@ try{ window.localStorage.setItem(DEVICE_KEY, deviceIdValue); }catch(e){}
 }
 return deviceIdValue;
 }
+/* 权限编辑当前选中的身份：guest 或 screen（本机偏好，不写入云端） */
+var PERM_ROLE_KEY = "gaoer3_perm_role_v1";
+var permRoleEdit = "guest";
+try { if(window.localStorage.getItem(PERM_ROLE_KEY) === "screen") permRoleEdit = "screen"; } catch(e){}
 function fmtSyncTime(ts){
   if(!ts) return "";
   var d = new Date(ts);
@@ -2133,7 +2116,7 @@ localBackupRetry = setTimeout(function(){ localBackupRetry = null; pushLocalBack
 }
 /* 本地显示偏好：字号、显示模式字号、自动滚动 */
 /* 显示设置仅保存在本机，不随 settings 同步 */
-var DEFAULT_UI_PREFS = { theme:"warm", fontScale:1, displayFontScale:1, scrollOn:false, scrollSpeed:24 };
+var DEFAULT_UI_PREFS = { theme:"warm", fontScale:1, displayFontScale:1, remindFontScale:1, scrollOn:false, scrollSpeed:24 };
 var UI_THEMES = [
 { key:"warm", name:"暖橙" },
 { key:"mint", name:"薄荷" },
@@ -2149,6 +2132,7 @@ var out = Object.assign({}, DEFAULT_UI_PREFS);
 out.theme = UI_THEMES.some(function(t){ return t.key === p.theme; }) ? p.theme : "warm";
 out.fontScale = Math.min(2.2, Math.max(0.6, Number(p.fontScale) || 1));
 out.displayFontScale = Math.min(2.2, Math.max(0.6, Number(p.displayFontScale) || 1));
+out.remindFontScale = Math.min(2.2, Math.max(0.6, Number(p.remindFontScale) || 1));
 out.scrollOn = !!p.scrollOn;
 out.scrollSpeed = Math.min(100, Math.max(4, Number(p.scrollSpeed) || 24));
 return out;
@@ -2175,19 +2159,20 @@ function applyUiPrefs(){
 try {
 document.documentElement.style.setProperty("--fs-base", String(uiPrefs.fontScale));
 document.documentElement.style.setProperty("--dfs", String(uiPrefs.displayFontScale));
+document.documentElement.style.setProperty("--rfs", String(uiPrefs.remindFontScale));
 document.body.classList.remove("theme-warm","theme-mint","theme-sky","theme-rose","theme-violet");
 document.body.classList.add("theme-" + (uiPrefs.theme || "warm"));
 } catch(e){}
 }
 /* 自动云同步偏好：智能同步 / 本地覆盖 / 云端覆盖 */
 var SYNC_PREFS_KEY = "gaoer3_sync_prefs_v1";
-var syncPrefs = { intervalSec:60, strategy:"smart" };
+var syncPrefs = { intervalSec:120, strategy:"smart" };
 try {
 var rawSyncPrefs = window.localStorage.getItem(SYNC_PREFS_KEY);
 if(rawSyncPrefs){
 var parsedSyncPrefs = JSON.parse(rawSyncPrefs);
 if(parsedSyncPrefs && typeof parsedSyncPrefs === "object"){
-syncPrefs.intervalSec = Math.min(3600, Math.max(10, Number(parsedSyncPrefs.intervalSec) || 60));
+syncPrefs.intervalSec = Math.min(3600, Math.max(10, Number(parsedSyncPrefs.intervalSec) || 120));
 syncPrefs.strategy = ["smart","local","cloud"].indexOf(parsedSyncPrefs.strategy) >= 0 ? parsedSyncPrefs.strategy : "smart";
 }
 }
@@ -2267,8 +2252,8 @@ url: "https://pan.baidu.com/s/1sDsQZVdSMFN7oDLfB2fZTw?pwd=7269&qq-pf-to=pcqq.gro
 }
 function defaultStore(){
 return {
-settings: { className:"高三(4)班", classShort:"4", examDate:"2027-06-07", classSize:ROSTER_NAMES.length, adminPassword:"123", homeworkDateMode:"due", eggText:DEFAULT_EGG_TEXT, guestPerms:Object.assign({}, DEFAULT_GUEST_PERMS), screenPerms:Object.assign({}, DEFAULT_SCREEN_PERMS), screenPasswordEnabled:false, screenPassword:"", rosterVersion:ROSTER_VERSION, birthdayVersion:BIRTHDAY_VERSION },
-homeworks: [], birthdays: defaultStudents(), teachers: defaultTeachers(), links: defaultLinks(), leaves: [], reminders: [], messages: [], issues: [], swaps: [],
+settings: { className:"高三(4)班", classShort:"4", examDate:"2027-06-07", classSize:0, adminPassword:"123", homeworkDateMode:"due", eggText:DEFAULT_EGG_TEXT, guestPerms:Object.assign({}, DEFAULT_GUEST_PERMS), screenPerms:Object.assign({}, DEFAULT_SCREEN_PERMS), screenPasswordEnabled:false, screenPassword:"", rosterVersion:ROSTER_VERSION, birthdayVersion:BIRTHDAY_VERSION },
+homeworks: [], birthdays: defaultStudents(), teachers: [], links: defaultLinks(), leaves: [], reminders: [], messages: [], issues: [], swaps: [],
 expected: {},
 favorites: [], archive: {}, quotes: defaultQuotes(),
 quoteState: { date:"", index:0, manual:-1 }
@@ -2293,6 +2278,16 @@ if(!obj.settings.classShort || obj.settings.classShort === "3") obj.settings.cla
 obj[k] = Array.isArray(obj[k]) ? obj[k] : [];
 });
 if(!Array.isArray(obj.links)) obj.links = defaultLinks();
+obj.messages.forEach(function(m, i){
+m.id = m.id || ("msg_" + (i + 1) + "_" + uid());
+m.text = String(m.text || "");
+m.who = String(m.who || "");
+m.date = String(m.date || "");
+m.time = String(m.time || "");
+m.created = Number(m.created) || 0;
+m.author = String(m.author || "");
+m.deletedAt = Number(m.deletedAt) || 0;
+});
 obj.links.forEach(function(l, i){
 l.id = l.id || ("link_" + (i + 1) + "_" + uid());
 l.name = String(l.name || "").trim();
@@ -2525,6 +2520,7 @@ if(!CLOUD_ON) return Promise.resolve(null);
 if(cloudPulling) return Promise.resolve(null);
 if(cloudBusy && !force) return Promise.resolve(null);
 if(cloudDirty && !force) return Promise.resolve(null);
+if(!cloudGateOpen(force)) return Promise.resolve(null);
 var ae = document.activeElement;
 if(!force && ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return Promise.resolve(null);
 cloudPulling = true;
@@ -2537,6 +2533,7 @@ return res.json();
 }).then(function(rows){
 cloudPulling = false;
 cloudLastError = "";
+cloudGateOk();
 markCloudSync();
 if(!Array.isArray(rows) || !rows.length) return null;
 var rev = Number(rows[0].rev || 0);
@@ -2551,12 +2548,20 @@ return { rev: rev, empty: false };
 }).catch(function(e){
 cloudPulling = false;
 cloudLastError = String(e && e.message || e);
+cloudGateFail();
 return null;
 });
 }
 function cloudPush(showError){
 if(!CLOUD_ON || !currentRole) return Promise.resolve(false);
 if(cloudBusy){ cloudDirty = true; return Promise.resolve(false); }
+if(!cloudGateOpen(false)){
+cloudDirty = true;
+var gateWait = Math.max(1000, cloudNextAllowed - Date.now());
+if(cloudTimer) clearTimeout(cloudTimer);
+cloudTimer = setTimeout(function(){ cloudTimer = null; if(cloudDirty && !cloudBusy) cloudPush(false); }, gateWait);
+return Promise.resolve(false);
+}
 if(currentRole === "admin" && !cloudPwd){
 if(showError) toast("请重新输入管理员密码", "🔐");
 return Promise.resolve(false);
@@ -2582,6 +2587,7 @@ touch_guest: touchGuest
 }).then(function(res){
 cloudBusy = false;
 cloudLastError = "";
+cloudGateOk();
 markCloudSync();
 if(res && res.rev) cloudRev = Math.max(cloudRev, Number(res.rev) || 0);
 var applied = false;
@@ -2596,11 +2602,13 @@ return true;
 cloudBusy = false;
 cloudDirty = true;
 cloudLastError = String(e && e.message || e);
+cloudGateFail();
 if(showError){
 var hint = cloudLastError.indexOf("admin password") >= 0 ? "管理员密码校验失败" : "数据已保存在本机";
 toast("云端保存失败：" + hint, "☁️");
 }
-setTimeout(function(){ if(cloudDirty && !cloudBusy) cloudPush(false); }, 6000);
+var retryWait = Math.max(6000, cloudNextAllowed - Date.now());
+setTimeout(function(){ if(cloudDirty && !cloudBusy) cloudPush(false); }, retryWait);
 return false;
 });
 }
@@ -2631,13 +2639,15 @@ function autoCloudTick(){
       return;
     }
     if(syncPrefs.strategy === "cloud"){
-      cloudPull(true);
+      /* 云端覆盖：本轮已取到数据，直接应用，不再额外发一次 cloudPull 请求 */
+      if(r.payload && Number(r.rev) > Number(cloudRev)) cloudApplyPayload(r.payload, r.rev);
     } else if(syncPrefs.strategy === "local"){
       cloudPush(false);
     } else if(cloudDirty){
       cloudPush(false);
-    } else {
-      cloudPull(false);
+    } else if(r.payload && Number(r.rev) > Number(cloudRev)){
+      /* 本轮已经取回云端数据，直接应用，避免再发一次请求浪费 Supabase 额度 */
+      cloudApplyPayload(r.payload, r.rev);
     }
   });
 }
@@ -2698,6 +2708,8 @@ function cloudSyncNow(){
 openSyncDialog();
 }
 function cloudFetchState(backupDate){
+/* 自动同步轮询受最小间隔门限约束，手动读取备份（backupDate）不受限 */
+if(!cloudGateOpen(!!backupDate)) return Promise.resolve(null);
 var url = CLOUD_URL + "/rest/v1/class_state?id=eq.main&select=payload,rev,updated_at";
 if(backupDate){
 var key = String(backupDate);
@@ -2718,6 +2730,7 @@ if(!res.ok) throw new Error("HTTP " + res.status);
 return res.json();
 }).then(function(rows){
 cloudLastError = "";
+cloudGateOk();
 markCloudSync();
 if(!Array.isArray(rows) || !rows.length){ syncRemoteUpdatedAt = 0; return { payload:null, rev:0, updatedAt:0 }; }
 var payload = rows[0].payload;
@@ -2730,6 +2743,7 @@ return { payload:null, rev:rev, updatedAt:syncRemoteUpdatedAt };
 return { payload:payload, rev:rev, updatedAt:syncRemoteUpdatedAt };
 }).catch(function(e){
 cloudLastError = String(e && e.message || e);
+cloudGateFail();
 toast("读取云端数据失败：" + cloudLastError, "⚠️");
 return null;
 });
@@ -3478,8 +3492,8 @@ var bd = store.birthdays.filter(function(b){ return b.md === md; })
 .map(function(b){ return b.name; })
 .concat((store.teachers || []).filter(function(t){ return t.md === md; })
 .map(function(t){ return t.name + "老师"; }));
-var msg = store.messages.filter(function(m){ return m.date === date; })
-.map(function(m){ return { who:m.who||"", text:m.text, time:m.time||"" }; });
+var msg = store.messages.filter(function(m){ return m.date === date && !m.deletedAt; })
+.map(function(m){ return { id:m.id, who:m.who||"", text:m.text, time:m.time||"", created:Number(m.created)||0, author:m.author||"" }; });
 var sw = (store.swaps || []).filter(function(s){ return s.dateA === date || s.dateB === date; })
 .map(function(s){ return { id:s.id, type:s.type, summary:swapSummary(s) }; });
 return { homeworks:hw, leaves:lv, reminders:rm, birthdays:bd, messages:msg, swaps:sw };
@@ -3943,7 +3957,7 @@ var hasQuote = !!(cur.q && cur.q.t);
 var isFav = hasQuote && store.favorites.indexOf(cur.q.t) >= 0;
 var sorted = birthdaySorted();
 var todays = sorted.filter(function(x){ return x.days === 0; });
-var upcoming = sorted.filter(function(x){ return x.days > 0 && x.days <= 60; }).slice(0, 6);
+var upcoming = sorted.filter(function(x){ return x.days > 0 && x.days <= 60; });
 var bdayHtml;
 if(todays.length){
 var names = todays.map(birthdayDisplayName).join("、");
@@ -4182,12 +4196,15 @@ meta += '<span class="hw-chip" title="建议时长 '+esc(hw.minutes)+' 分钟">'
 }
 var due = hw.due || hw.date || "";
 if(due && due !== hw.date){
-var over = due < todayStr();
-var dueShort = due.slice(5).replace("-", "/");
 var submit = homeworkMode() === "submit";
-meta += '<span class="hw-chip due'+(over ? " over" : "")+'" title="'+(submit?"提交日期":"截止日期")+' '+esc(due)+'">'
-+ '<span class="hw-long">'+(submit?"提交":"截止")+' '+esc(dateLabel(due))+'</span>'
-+ '<span class="hw-short">'+(submit?"提交":"截止")+esc(dueShort)+'</span>'
+var deadline = hwDeadlineOf(hw) || due;
+var submitDate = hwSubmitDateOf(hw) || due;
+var over = submitDate < todayStr();
+var dueShort = due.slice(5).replace("-", "/");
+var chipTitle = submit ? ("截止日期 "+deadline+" · 提交日期 "+submitDate) : ("截止日期 "+due);
+meta += '<span class="hw-chip due'+(over ? " over" : "")+'" title="'+esc(chipTitle)+'">'
++ '<span class="hw-long">'+(submit ? '截止 '+esc(dateLabel(deadline))+' · 交 '+esc(dateLabel(submitDate)) : '截止 '+esc(dateLabel(due)))+'</span>'
++ '<span class="hw-short">'+(submit ? '交'+dueShort : '截止'+dueShort)+'</span>'
 + '</span>';
 }
 return '<div class="hw-item" style="--c:'+color+'">'
@@ -4221,7 +4238,7 @@ return '<div class="subj-chip">'+esc(boardDisplay ? subjectShort(sub) : sub)+'</
 function renderHwArea(){
 var today = todayStr();
 var editable = canEdit("homework");
-/* 按“作业时间”模式显示：截止日期显示到日期当天；提交日期显示到日期前一天 */
+/* 按“作业时间”模式显示：两种模式都从布置当天显示到所填日期当天 */
 var arr = store.homeworks.filter(function(h){ return homeworkVisibleOn(h, today); });
 /* 只按录入先后排：新的排在下面，像一条随手记的清单 */
 arr.sort(function(a,b){ return (a.created||0) - (b.created||0); });
@@ -4259,10 +4276,11 @@ if(!blocks.length) return "";
 return blocks.join("");
 }
 /* 显示模式的科目卡片视图：两列网格，边栏与字号保持不变 */
-function renderHwCards(){
+function renderHwCards(dateStr){
 var today = todayStr();
-var editable = canEdit("homework");
-var arr = store.homeworks.filter(function(h){ return homeworkVisibleOn(h, today); }).sort(function(a,b){ return (a.created||0) - (b.created||0); });
+var vd = dateStr || today;
+var editable = canEdit("homework") && vd === today;
+var arr = store.homeworks.filter(function(h){ return homeworkVisibleOn(h, vd); }).sort(function(a,b){ return (a.created||0) - (b.created||0); });
 var groups = {}, order = [];
 arr.forEach(function(h){
 if(!groups[h.subject]){ groups[h.subject] = []; order.push(h.subject); }
@@ -4281,7 +4299,7 @@ html += '<section class="hw-card" style="--c:'+subjectColor(sub)+'">'
 list.forEach(function(hw){ html += hwItemHtml(hw, { editable:editable }); });
 html += '</div></section>';
 });
-if(html === '<div class="hw-card-grid">') return '<div class="empty"><span class="big">📚</span>今天没有作业</div>';
+if(html === '<div class="hw-card-grid">') return '<div class="empty"><span class="big">📚</span>'+(vd === today ? "今天没有作业" : "这天没有作业")+'</div>';
 return html + '</div>';
 }
 /* ================= 出勤统计 ================= */
@@ -4347,9 +4365,9 @@ var canHw = canEdit("homework");
 var canRemind = canEdit("remind");
 var vdt = parseDate(vd) || new Date();
 var lst = leaveStat(vd);
-var leaveHtml = leaveStatBar(lst, false, isToday && isAdmin(), vd);
+var leaveHtml = leaveStatBar(lst, false, isToday && canEdit("leave"), vd);
 if(lst.total === 0){
-leaveHtml += '<div class="mini-empty">'+(isAdmin() ? '应到名单为空，点击“应到”添加' : '应到名单为空')+'</div>';
+leaveHtml += '<div class="mini-empty">'+(canEdit("leave") ? '应到名单为空，点击“应到”添加' : '应到名单为空')+'</div>';
 } else if(lst.out === 0){
 leaveHtml += '<div class="mini-empty">'+(isToday?"今天":"这天")+'全员到齐 ✅</div>';
 } else {
@@ -4407,9 +4425,7 @@ return (boardDisplay ? toolsHtml : headHtml)
 + '<div class="board-grid">'
 +   '<section class="card area-hw">'
 +     '<div class="card-hd"><div class="ico blue">📚</div><h2>每日作业</h2><span class="sub">'+(isToday?(canHw?"按科目分组":"按科目分组 · 只读"):"历史记录 · 只读")+'</span></div>'
-+     '<div id="hwArea"'+(boardDisplay?' class="'+(boardHwLayout==="cards"?"hw-cards":"hw-list")+'"':'')+'>'+(isToday
-        ? (boardDisplay && boardHwLayout === "cards" ? renderHwCards() : renderHwArea())
-        : renderHwHistory(vd))+'</div>'
++     '<div id="hwArea"'+(boardDisplay?' class="'+(boardHwLayout==="cards"?"hw-cards":"hw-list")+'"':'')+'>'+((boardDisplay && boardHwLayout === "cards") ? renderHwCards(vd) : (isToday ? renderHwArea() : renderHwHistory(vd)))+'</div>'
 +     (isToday && !boardDisplay ? '<div class="hw-weekend-note">📌 周末作业请标注好'+(homeworkMode()==="submit"?"提交日期":"截止日期")+'</div>' : '')
 +   '</section>'
 +   renderBoardCalendar()
@@ -4560,7 +4576,6 @@ return '<label class="roster-item"><input type="checkbox" value="'+esc(b.id)+'"'
 }).join("");
 }
 function openRoster(mode, dateStr){
-if(!isAdmin()){ toast("访客模式：应到/实到名单仅管理员可调整", "👀"); return; }
 if(!canEdit("leave")){ editGuard("leave"); return; }
 if(!store.birthdays.length){ toast("学生档案为空，请先去设置添加学生", "👥"); return; }
 rosterDate = dateStr || todayStr();
@@ -4726,7 +4741,7 @@ return '<div class="page-hd">'
 + '<section class="card" style="margin-bottom:16px">'
 +   '<div class="card-hd"><div class="ico orange">📅</div><h2>'+esc(dateLabel(fd))+' 出勤与请假</h2>'
 +     '<span class="spacer"></span><input type="date" id="lvFilter" value="'+esc(fd)+'" style="width:150px;font-size:12px;padding:6px 10px"></div>'
-+   leaveStatBar(lst, true, fd === todayStr() && isAdmin(), fd)
++   leaveStatBar(lst, true, fd === todayStr() && canEdit("leave"), fd)
 +   chips
 + '</section>'
 + '<section class="card">'
@@ -4933,7 +4948,8 @@ var canJournal = canEdit("journal");
 var dates = allJournalDates();
 var sel = journalDate || dates[0];
 journalDate = sel;
-var snap = store.archive[sel] || buildSnapshot(sel);
+/* 日志内容以实时数据为准（不再读归档快照），避免云端同步后显示旧内容 */
+var snap = buildSnapshot(sel);
 var dt = parseDate(sel);
 var isToday = sel === todayStr();
 var hwHtml = snap.homeworks.length
@@ -4959,11 +4975,16 @@ var swHtml = (snap.swaps || []).length
 return '<div class="sc-line" style="margin-bottom:5px"><span class="swap-tag" style="margin-right:6px">调课</span><span class="tx">'+esc(s.summary)+'</span></div>';
 }).join("")
 : '<div class="j-empty">当天没有调课</div>';
-var msgs = snap.messages || [];
+/* 留言以本机 store.messages 为准（归档快照可能缺少作者/编号），已软删除的不再显示 */
+var msgs = store.messages.filter(function(m){ return m.date === sel && !m.deletedAt; })
+.slice().sort(function(a,b){ return (Number(a.created)||0) - (Number(b.created)||0); });
 var msgHtml = msgs.length
 ? msgs.map(function(m){
+var canDel = msgCanDelete(m);
 return '<div class="msg-item"><div class="msg-top"><span class="msg-who">'+esc(m.who||"留言")+'</span>'
-+ '<span class="msg-time">'+esc(m.time||"")+'</span></div>'
++ '<span class="msg-time">'+esc(m.time||"")+'</span>'
++ (canDel ? '<button class="msg-del" data-act="delMsg" data-id="'+esc(m.id)+'" title="删除留言">✕</button>' : '')
++ '</div>'
 + '<div class="msg-tx">'+esc(m.text)+'</div></div>';
 }).join("")
 : '<div class="j-empty">这一天还没有留言</div>';
@@ -5061,6 +5082,22 @@ var issueQuery = "";
 var issueFilterStatus = "all";
 function issueCanDelete(it){
 return isAdmin() || (!!it.author && it.author === deviceId());
+}
+/* 日志留言：作者本人或管理员可删（旧留言没有 author，只有管理员能删） */
+function msgCanDelete(m){
+return isAdmin() || (!!m.author && m.author === deviceId());
+}
+function delMsg(id){
+var m = null;
+store.messages.forEach(function(x){ if(x.id === id) m = x; });
+if(!m) return;
+if(!msgCanDelete(m)){ toast("只能删除自己写的留言", "🔒"); return; }
+if(!window.confirm("确定删除这条留言吗？删除后其他人将看不到它。")) return;
+m.deletedAt = Date.now();
+m.updatedAt = Date.now();
+commit();
+renderPage();
+toast("留言已删除", "🗑️");
 }
 function issueRowHtml(it){
 var admin = isAdmin();
@@ -5468,26 +5505,25 @@ var pwdCard = admin
 : '';
 function permGridHtml(role){
 return GUEST_PERM_LABELS.map(function(p){
-return '<label class="perm-item"><input type="checkbox" data-'+role+'-perm="'+p.k+'"'+(rolePerm(role,p.k)?" checked":"")+'>'
+return '<label class="perm-item"><input type="checkbox" data-perm="'+p.k+'"'+(rolePerm(role,p.k)?" checked":"")+'>'
 + '<span><b>'+esc(p.t)+'</b><i>'+esc(p.d)+'</i></span></label>';
 }).join("");
 }
-var permItems = permGridHtml("guest");
-var screenItems = permGridHtml("screen");
 var spOn = !!(store.settings && store.settings.screenPasswordEnabled);
 var permCard = '<section class="card perm-card" style="margin-top:16px">'
 + '<div class="card-hd"><div class="ico purple">🛡️</div><h2>身份与权限</h2><span class="sub">'+esc(roleLabel())+'</span></div>'
 + '<div class="perm-role-row"><button class="btn ghost tiny" data-act="switchRole">切换身份</button>'
 +   '<span class="sync-state">当前身份：'+esc(roleLabel())+'</span></div>'
 + (admin
-? '<p class="sync-desc" style="margin-top:12px">勾选各身份可以使用的功能；未勾选的功能对相应身份隐藏或只读，保存后立即生效。</p>'
-+ '<h3 style="font-size:calc(13px * var(--fs));margin:14px 0 0;color:#5d4a48">👀 访客权限</h3>'
-+ '<div class="perm-grid">'+permItems+'</div>'
-+ '<button class="btn" data-act="saveGuestPerms" style="margin-top:12px">保存访客权限</button>'
-+ '<h3 style="font-size:calc(13px * var(--fs));margin:18px 0 0;color:#5d4a48">🖥️ 班级大屏权限</h3>'
-+ '<p class="sync-desc">默认在访客权限基础上增加作业、请假与调课（每日提醒）修改权限。</p>'
-+ '<div class="perm-grid">'+screenItems+'</div>'
-+ '<button class="btn" data-act="saveScreenPerms" style="margin-top:12px">保存班级大屏权限</button>'
+? '<p class="sync-desc" style="margin-top:12px">选择要编辑的身份，勾选该身份可以使用的功能；未勾选的功能对该身份隐藏或只读，保存后立即生效。</p>'
++ '<div class="perm-role-row" style="margin-top:10px"><label style="font-size:calc(12px * var(--fs));font-weight:800;color:#7a655f">编辑身份</label>'
++   '<select id="permRoleSel" style="min-width:150px">'
++     '<option value="guest"'+(permRoleEdit==="guest"?' selected':'')+'>👀 访客权限</option>'
++     '<option value="screen"'+(permRoleEdit==="screen"?' selected':'')+'>🖥️ 班级大屏权限</option>'
++   '</select></div>'
++ '<div class="perm-grid" id="permGridBox" data-perm-role="'+permRoleEdit+'">'+permGridHtml(permRoleEdit)+'</div>'
++ '<p class="sync-desc" id="permHint" style="margin-top:8px">'+(permRoleEdit==="screen"?'班级大屏默认在访客权限基础上增加作业、请假与每日提醒修改权限。':'访客为未登录的默认身份，请谨慎开启作业、设置等修改类权限。')+'</p>'
++ '<button class="btn" data-act="savePerms" style="margin-top:12px">保存'+(permRoleEdit==="screen"?"班级大屏":"访客")+'权限</button>'
 + '<div class="pref-row" style="margin-top:18px"><label>班级大屏密码准入</label>'
 +   '<label class="pref-check"><input type="checkbox" id="setScreenPwdOn"'+ (spOn?' checked':'') +'> 启用密码进入（默认关闭）</label></div>'
 + '<div class="pref-row"><label>进入密码</label><input type="password" id="setScreenPwd" maxlength="32" autocomplete="off" value="'+esc(String((store.settings && store.settings.screenPassword)||""))+'" placeholder="启用时必填"></div>'
@@ -5507,6 +5543,9 @@ var displayCard = '<section class="card" style="margin-top:16px">'
 +     '<div class="pref-row"><label>显示模式字号</label><div class="pref-line">'
 +       '<input type="range" id="displayFontScale" min="0.6" max="2.2" step="0.05" value="'+uiPrefs.displayFontScale+'">'
 +       '<span class="pref-val" id="displayFontScaleVal">'+Math.round(uiPrefs.displayFontScale*100)+'%</span></div></div>'
++     '<div class="pref-row"><label>每日提醒字号</label><div class="pref-line">'
++       '<input type="range" id="remindFontScale" min="0.6" max="2.2" step="0.05" value="'+uiPrefs.remindFontScale+'">'
++       '<span class="pref-val" id="remindFontScaleVal">'+Math.round(uiPrefs.remindFontScale*100)+'%</span></div></div>'
 +     '<div class="pref-row"><label>显示模式滚动</label><label class="pref-check"><input type="checkbox" id="scrollOn"'+(uiPrefs.scrollOn?' checked':'')+'> 自动循环滚动</label></div>'
 +     '<div class="pref-row"><label>滚动速度</label><div class="pref-line">'
 +       '<input type="range" id="scrollSpeed" min="4" max="100" step="2" value="'+uiPrefs.scrollSpeed+'">'
@@ -5527,10 +5566,10 @@ return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</d
 +     '</div>'
 +     '<div><label class="fl">作业时间</label>'
 +       '<select id="setHwDateMode"'+dis+'>'
-+         '<option value="due"'+(homeworkMode()==="due"?' selected':'')+'>截止日期（日期当天显示）</option>'
-+         '<option value="submit"'+(homeworkMode()==="submit"?' selected':'')+'>提交日期（日期前一天显示）</option>'
++         '<option value="due"'+(homeworkMode()==="due"?' selected':'')+'>截止日期（填写截止的那天）</option>'
++         '<option value="submit"'+(homeworkMode()==="submit"?' selected':'')+'>提交日期（填写要交的那天）</option>'
 +       '</select>'
-+       '<p class="pref-desc">截止日期：作业从布置当天显示到日期当天。提交日期：作业在日期前一天显示，日期当天不再显示。此选项只影响作业显示，不改变每日提醒的计算方式。</p>'
++       '<p class="pref-desc">截止日期：填写的就是截止日，作业从布置当天显示到这一天。提交日期：填写的是提交日，截止日自动取它的前一天（如 12.6 提交即 12.5 截止），作业一直显示到提交日当天。此选项只影响作业显示与标签，不改变每日提醒的计算方式。</p>'
 +     '</div>'
 +   '</div>'
 +   (canSet ? '<button class="btn" data-act="saveSet" style="margin-top:12px">保存设置</button>' : '')
@@ -5573,7 +5612,7 @@ var dataBtns = '<button class="btn ghost tiny" data-act="export">导出全部数
 var syncCard = '<section class="card sync-card">'
 +   '<div class="card-hd"><div class="ico blue">🔄</div><h2>同步设置</h2><span class="sub">数据备份 · 选择同步</span></div>'
 +   '<p class="sync-desc">手动同步时可选择“本地 → 云端”或“云端 → 本地”，并逐项勾选要同步的数据；默认以本地为准。'
-+     (CLOUD_ON ? '自动同步按下方间隔检查；管理员上传完整数据，访客只合并请假、留言、反馈和调课。' : '云同步未配置。')+'</p>'
++     (CLOUD_ON ? '自动同步按下方间隔检查；管理员上传完整数据，访客只合并请假、留言、反馈和调课。为保护 Supabase 免费额度，两次云端请求至少间隔 5 秒，连续失败会自动退避。' : '云同步未配置。')+'</p>'
 +   '<div class="btn-row">'+dataBtns+'</div>'
 +   (canSet ? '<input type="file" id="importFile" accept=".json" style="display:none">' : '')
 +   '<div class="sync-row" style="margin-top:12px">'
@@ -5909,7 +5948,7 @@ if(btn) replyIssue(btn);
 var si = $("syncInterval");
 if(si){
 si.addEventListener("change", function(){
-syncPrefs.intervalSec = Math.min(3600, Math.max(10, Number(si.value) || 60));
+syncPrefs.intervalSec = Math.min(3600, Math.max(10, Number(si.value) || 120));
 saveSyncPrefs(); restartCloudAuto();
 toast("自动同步间隔已更新", "⏱");
 });
@@ -5955,6 +5994,14 @@ var v = $("displayFontScaleVal"); if(v) v.textContent = Math.round(uiPrefs.displ
 applyUiPrefs(); saveUiPrefs();
 });
 }
+var rfs = $("remindFontScale");
+if(rfs){
+rfs.addEventListener("input", function(){
+uiPrefs.remindFontScale = Math.min(2.2, Math.max(0.6, Number(rfs.value) || 1));
+var v = $("remindFontScaleVal"); if(v) v.textContent = Math.round(uiPrefs.remindFontScale*100)+"%";
+applyUiPrefs(); saveUiPrefs();
+});
+}
 var sc = $("scrollOn");
 if(sc){
 sc.addEventListener("change", function(){
@@ -5970,6 +6017,14 @@ uiPrefs.scrollSpeed = Math.min(100, Math.max(4, Number(ss.value) || 24));
 var v = $("scrollSpeedVal"); if(v) v.textContent = uiPrefs.scrollSpeed+" px/s";
 saveUiPrefs();
 if(boardDisplay) startAutoScroll();
+});
+}
+var prs = $("permRoleSel");
+if(prs){
+prs.addEventListener("change", function(){
+permRoleEdit = prs.value === "screen" ? "screen" : "guest";
+try { window.localStorage.setItem(PERM_ROLE_KEY, permRoleEdit); } catch(e){}
+renderPage();
 });
 }
 }
@@ -6102,7 +6157,7 @@ if(!el) return;
 var v = String(el.value || "").trim();
 if(!v){ toast("说点什么再发送吧", "💬"); el.focus(); return; }
 var d = journalDate || todayStr();
-store.messages.push({ id:uid(), text:v, who:"", date:d, time:nowTime(), created:Date.now() });
+store.messages.push({ id:uid(), text:v, who:"", date:d, time:nowTime(), created:Date.now(), author:deviceId() });
 commit();
 el.value = "";
 toast("留言已保存到 " + dateLabel(d), "💬");
@@ -6460,27 +6515,23 @@ saveStore();
 renderPage();
 toast("已清空全部数据", "🧹");
 }
-function saveGuestPerms(){
-if(!adminOnly("访客不能修改权限")) return;
+/* 保存当前所选身份（访客 / 班级大屏）的权限 */
+function savePerms(){
+if(!adminOnly("只有管理员可以修改权限")) return;
+var box = $("permGridBox");
+var role2 = (box && box.getAttribute("data-perm-role")) === "screen" ? "screen" : "guest";
 var p = {};
-document.querySelectorAll("[data-perm]").forEach(function(cb){
+document.querySelectorAll("#permGridBox [data-perm]").forEach(function(cb){
 p[cb.getAttribute("data-perm")] = !!cb.checked;
 });
-store.settings.guestPerms = Object.assign({}, DEFAULT_GUEST_PERMS, p);
-commit();
-renderPage();
-toast("访客权限已保存", "🛡️");
-}
-function saveScreenPerms(){
-if(!adminOnly("只有管理员可以修改班级大屏权限")) return;
-var p = {};
-document.querySelectorAll("[data-screen-perm]").forEach(function(cb){
-p[cb.getAttribute("data-screen-perm")] = !!cb.checked;
-});
+if(role2 === "screen"){
 store.settings.screenPerms = Object.assign({}, DEFAULT_SCREEN_PERMS, p);
+} else {
+store.settings.guestPerms = Object.assign({}, DEFAULT_GUEST_PERMS, p);
+}
 commit();
 renderPage();
-toast("班级大屏权限已保存", "🖥️");
+toast((role2 === "screen" ? "班级大屏" : "访客") + "权限已保存", "🛡️");
 }
 function saveScreenAccess(){
 if(!adminOnly("只有管理员可以设置大屏密码")) return;
@@ -6735,6 +6786,9 @@ break;
 case "addMsg":
 addMessage();
 break;
+case "delMsg":
+delMsg(el.getAttribute("data-id"));
+break;
 case "addStudent":
 case "addBday":
 if(!canEdit("students")){ editGuard("students"); break; }
@@ -6822,11 +6876,8 @@ break;
 case "savePwd":
 savePwd();
 break;
-case "saveGuestPerms":
-saveGuestPerms();
-break;
-case "saveScreenPerms":
-saveScreenPerms();
+case "savePerms":
+savePerms();
 break;
 case "saveScreenAccess":
 saveScreenAccess();

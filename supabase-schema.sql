@@ -1,7 +1,12 @@
 -- 班级管理系统 · Supabase 云端同步初始化脚本
 -- 在 Supabase Dashboard -> SQL Editor 中整段粘贴并 Run 一次即可。
 -- 默认管理员密码仍是 123；登录后在「设置」里修改。
--- v1.20：反馈改为按 id 合并（多端新增不丢失、删除用墓碑同步），需重新整段运行本脚本。
+-- v1.21：网页端已移除内置的学生名单与教师名单，成员信息只存在于云端数据里；
+--        同时客户端增加了请求节流与失败退避，降低被反复刷新耗尽免费额度的风险。
+--        注意（已知风险，按需求暂不处理）：publishable key 必须写在静态网页里，
+--        因此任何拿到网页源码的人都可能以 anon 身份读取 class_state.payload。
+--        这里保留只读 RLS 是为了不加访问码也能正常拉取数据；如需更严格的隔离，
+--        可再改为 security definer 的 get_state() 函数并收紧 class_state 的 select 策略。
 
 create extension if not exists pgcrypto with schema extensions;
 
