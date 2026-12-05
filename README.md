@@ -13,10 +13,10 @@
 
 | 端 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows | `班级管理系统-Windows-v1.21.2.zip` | 解压双击 `ClassApp.exe`，单文件免安装；数据存在 exe 同级 `data\`，替换同级 `index.html` 即可热更新 |
-| Android | `班级管理系统-v1.21.2-debug.apk` | 安装需允许「安装未知来源应用」；含原生导出（写入系统「下载」）与沉浸式全屏桥接 |
+| Windows | `ClassApp-Windows-v1.21.2.zip` | 解压双击 `ClassApp.exe`，单文件免安装；数据存在 exe 同级 `data\`，替换同级 `index.html` 即可热更新 |
+| Android | `ClassApp-Android-v1.21.2-debug.apk` | 安装需允许「安装未知来源应用」；含原生导出（写入系统「下载」）与沉浸式全屏桥接 |
 
-两端都从 GitHub Releases 下载：<https://github.com/ahhhhhn0Q932/g3-4/releases>
+两端都从 GitHub Releases 下载：<https://github.com/ahhhhhn0Q932/g3-4/releases/tag/v1.21.2>
 
 - 同步方式与网页版相同，直连 Supabase；Windows 以 `http://127.0.0.1:<端口>` 为 origin，Android 以 `https://localhost` 为 origin，实测 CORS 均可用，无需中转。
 - Android 目前为 **debug 签名**（本机安全策略不允许生成 release keystore），可正常安装使用，但不能上架应用商店。
