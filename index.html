@@ -3749,6 +3749,7 @@ var CHANGELOG = [
 "班级日志新增「统计信息」按钮（位于「导出日志」左侧）：点击展开统计面板，可在「本日 / 本周 / 本月 / 累计」之间切换。面板包含作业项数、作业总时长、请假人次、事务总数四项汇总；各科作业时长的条形图与对比表格；作业时长趋势折线图（本周按周一到周日、本月按周、累计按月）；以及「事务最多的一天」「生日最多的月份」「最卷学科」「周末作业占比」等趣味统计，并附一句随机的小句子。",
 "班级统计支持回看历史：在「本日 / 本周 / 本月」三档下，面板右上角有「‹ ›」翻页按钮，可按当前档位一期一期往回翻（前一天 / 上一周 / 上一个月）；「›」在最新一期时自动禁用、不会翻到未来，回看时多出「回到本期」按钮可一键返回；切到「累计」档时翻页按钮隐藏，从历史区间切到其它档位会自动收敛到该档位的当期。回看时标题会标出区间并注明「· 历史」「· 昨天」等，趋势折线图与趣味统计都会按所选区间重新计算。",
 "开发-维护页的用量账单新增「相对实际支出节省」金额（估算消耗减去实际支出 ¥39.16），并注明「目前实现可持续发展，不再消耗实际金额，此数据仅作参考」；账单数据更新为工作区内全部对话合计。",
+"网页新增两处原生兼容分支（对浏览器/网页版行为无影响）：导出文件时若存在 `window.ClassAppNative.saveText` 则交给客户端写入系统「下载」目录（Android WebView 不支持 Blob 下载）；全屏时钟与显示模式切换时若存在 `window.ClassAppNative.setFullscreen` 则调用原生沉浸式全屏（Android WebView 的 HTML5 全屏不可用）。",
 "README.md 同步本次迭代记录。"
 ]},
 { date:"2026-12-05", ver:"v1.21.1", title:"自动截止日期、快捷分组、时钟红灯、显示模式全屏与主题皮肤", items:[
@@ -9030,6 +9031,12 @@ toast("生日快乐！", "🎉");
 }
 function downloadText(text, filename, mime){
 try {
+/* Android 外壳：WebView 不支持 Blob 下载，交给原生接口写到「下载」目录 */
+var nb = window.ClassAppNative;
+if(nb && typeof nb.saveText === "function"){
+var ok = nb.saveText(filename, text);
+if(ok) return true;
+}
 var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
 var url = URL.createObjectURL(blob);
 var a = document.createElement("a");
@@ -9964,6 +9971,7 @@ m.setAttribute("aria-hidden", "false");
 document.body.classList.add("fclock-open");
 fcSyncInputs();
 fcTick();
+nativeFs(true);
 try {
 var req = m.requestFullscreen || m.webkitRequestFullscreen;
 if(req && !document.fullscreenElement && !document.webkitFullscreenElement){
@@ -9978,6 +9986,7 @@ FC.open = false;
 var m = $("fclockMask");
 if(m){ m.classList.remove("show"); m.setAttribute("aria-hidden", "true"); }
 document.body.classList.remove("fclock-open");
+nativeFs(false);
 try {
 var ex = document.exitFullscreen || document.webkitExitFullscreen;
 if(ex && (document.fullscreenElement || document.webkitFullscreenElement)){
@@ -10050,7 +10059,14 @@ sb.classList.toggle("primary", !T.running);
 fcSyncLamp();
 }
 /* ===== 显示模式 ⇄ 浏览器全屏（进入显示模式自动全屏，退出自动还原） ===== */
+function nativeFs(on){
+try{
+var nb = window.ClassAppNative;
+if(nb && typeof nb.setFullscreen === "function") nb.setFullscreen(!!on);
+}catch(e){}
+}
 function boardFsEnter(){
+nativeFs(true);
 try{
 var de = document.documentElement;
 var req = de.requestFullscreen || de.webkitRequestFullscreen;
@@ -10061,6 +10077,7 @@ if(p && p.catch) p.catch(function(){});
 }catch(e){}
 }
 function boardFsExit(){
+nativeFs(false);
 try{
 var ex = document.exitFullscreen || document.webkitExitFullscreen;
 if(ex && (document.fullscreenElement || document.webkitFullscreenElement)){
