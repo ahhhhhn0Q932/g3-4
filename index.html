@@ -936,6 +936,25 @@ outline:none;transition:.18s;
 .roster-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
 .roster-count{margin-left:auto;font-size:calc(11px * var(--fs));font-weight:800;color:#c06a4a}
 .roster-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+/* 应到点名 · 快捷组 */
+.roster-group-bar{border:1px dashed #f0dcc9;background:#fffaf3;border-radius:12px;padding:8px 10px;margin:0 0 10px}
+.rg-bar-top{display:flex;align-items:center;gap:8px}
+.rg-bar-label{font-size:calc(11px * var(--fs));font-weight:800;color:#a5795c}
+.rg-bar-top .btn{margin-left:auto}
+.rg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.rg-chip{font-size:calc(11.5px * var(--fs));font-weight:800;color:#8a5f45;background:#fff;border:1px solid #f0dcc9;border-radius:999px;padding:3px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.rg-chip:hover{background:#fff2e4}
+.rg-chip b{font-size:calc(9.5px * var(--fs));font-weight:800;color:#fff;background:#ffb08a;border-radius:999px;padding:0 5px}
+.rg-empty{font-size:calc(10.5px * var(--fs));color:#b0a29c;font-weight:600}
+.rg-editor{display:none;margin-top:8px;border-top:1px dashed #f0dcc9;padding-top:8px}
+.roster-group-bar.editing .rg-editor{display:block}
+.rg-edit-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rg-name{flex:1;min-width:110px;font-size:calc(11.5px * var(--fs));padding:5px 8px;border:1px solid #f0dcc9;border-radius:8px;background:#fff}
+.rg-edit-tip{font-size:calc(10px * var(--fs));color:#b0a29c;font-weight:600;margin:6px 0 4px}
+.rg-members{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:132px;overflow:auto}
+.rg-member{display:flex;align-items:center;gap:6px;font-size:calc(11px * var(--fs));color:#5d4a48;font-weight:700;padding:2px 5px;border-radius:7px}
+.rg-member input{accent-color:#ff9a76;width:13px;height:13px;flex:none}
+.rg-member:hover{background:#fff3e8}
 .teacher-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
 .teacher-row{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:12px;background:#fffdfa;border:1px solid #f6ede3}
 .teacher-row .avatar{width:30px;height:30px;font-size:calc(12px * var(--fs));flex:none}
@@ -1226,7 +1245,9 @@ background-image:radial-gradient(rgba(255,243,228,.05) 1px,transparent 1px);back
 .fclock-top{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .fclock-brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:calc(14px * var(--fs));color:#e8d9c8}
 .fclock-brand span{color:#8f81a6;font-weight:700;font-size:calc(12px * var(--fs))}
-.fclock-dot{width:9px;height:9px;border-radius:50%;background:#ffb36b;box-shadow:0 0 12px #ffb36b;flex:none}
+.fclock-dot{width:9px;height:9px;border-radius:50%;background:#ffb36b;box-shadow:0 0 12px #ffb36b;flex:none;border:none;padding:0;cursor:pointer;transition:background .2s,box-shadow .2s}
+.fclock-dot:hover{transform:scale(1.25)}
+.fclock-dot.red{background:#ff5a5a;box-shadow:0 0 14px #ff5a5a}
 .fclock-status{font-size:calc(12.5px * var(--fs));font-weight:800;color:#b9a8d6;background:#2a2340;border:1px solid #3b3157;border-radius:999px;padding:6px 14px}
 .fclock-status.live{color:#ffd9a8;background:#3a2c33;border-color:#6b4a44;box-shadow:0 0 16px rgba(255,179,107,.18)}
 .fclock-actions{display:flex;gap:8px;margin-left:auto}
@@ -1293,6 +1314,2079 @@ background-image:radial-gradient(rgba(255,243,228,.05) 1px,transparent 1px);back
 .fclock-bg::before,.fclock-bg::after,.fclock-time i{animation:none}
 }
 
+/* ============================================================
+   ===== 主题皮肤层（Lolia / MD Expressive / 深浅模式） =====
+   由 body[data-skin] 与 body[data-mode] 驱动；
+   本层只声明颜色类属性，不含任何 font-size 与布局尺寸，
+   因此不会影响「显示模式」在班级大屏上的字号与版式。
+   ============================================================ */
+
+/* ============================================================
+   主题皮肤 · Token 定义（palette.css）
+   由 :is(html,body)[data-skin] / body[data-mode] 驱动，不改变任何字号与布局。
+   ============================================================ */
+
+/* ---------- 通用：把基础 :root 变量指向皮肤 token ---------- */
+:is(html,body)[data-skin]{
+  --paper:var(--sk-surface);
+  --line:var(--sk-line);
+  --ink:var(--sk-ink);
+  --ink-2:var(--sk-ink-2);
+  --ink-3:var(--sk-ink-3);
+  --shadow:var(--sk-shadow);
+  --shadow-lg:var(--sk-shadow-lg);
+}
+
+/* 新皮肤同时接上旧主题的 --t-* 变量，避免基础层遗留规则取到非法值 */
+:is(html,body)[data-skin="lolia"],
+:is(html,body)[data-skin="m3"]{
+  --t-accent:var(--sk-accent);
+  --t-soft:var(--sk-accent-soft);
+  --t-bg:var(--sk-bg);
+}
+
+/* ============================================================
+   1) Lolia · 浅色
+   bg #eef3fa / surface #ffffff / accent #0b6bcb
+   ============================================================ */
+:is(html,body)[data-skin="lolia"]{
+  --sk-bg:#eef3fa;
+  --sk-tint1:rgba(11,107,203,.055);
+  --sk-tint2:rgba(14,116,144,.045);
+  --sk-tint3:rgba(99,102,241,.040);
+  --sk-dot:rgba(11,107,203,.055);
+
+  --sk-surface:#ffffff;
+  --sk-surface-2:#f4f8fd;
+  --sk-surface-3:#e8eff8;
+  --sk-line:#d7e2f0;
+  --sk-line-2:#b9cbe0;
+
+  --sk-ink:#0f172b;
+  --sk-ink-2:#3d4d66;
+  --sk-ink-3:#455263;
+
+  --sk-accent:#0a5697;
+  --sk-on-accent:#ffffff;
+  --sk-accent-soft:#e3eefb;
+  --sk-accent-line:#a9c9ee;
+
+  --sk-ok:#0b6340;      --sk-ok-soft:#e2f5ec;
+  --sk-warn:#7d4d00;    --sk-warn-soft:#fdf2dc;
+  --sk-danger:#a81f18;  --sk-danger-soft:#fbe9e7;
+  --sk-info:#0a5697;    --sk-info-soft:#e3eefb;
+
+  --sk-shadow:0 1px 2px rgba(15,23,43,.06),0 8px 22px rgba(15,23,43,.07);
+  --sk-shadow-lg:0 18px 44px rgba(15,23,43,.14);
+  --sk-topbar:rgba(255,255,255,.86);
+  --sk-topbar-line:#d7e2f0;
+
+  --sk-hero1:#e3eefb; --sk-hero2:#eef6ff; --sk-hero3:#e6f4f9;
+
+  --sk-ico1bg:#e3eefb; --sk-ico1fg:#084a83;
+  --sk-ico2bg:#e0f2f7; --sk-ico2fg:#0a5766;
+  --sk-ico3bg:#eae6fb; --sk-ico3fg:#4a3fa8;
+  --sk-ico4bg:#e2f5ec; --sk-ico4fg:#084a2d;
+  --sk-ico5bg:#f0e8fb; --sk-ico5fg:#6a3fb5;
+  --sk-ico6bg:#fdf2dc; --sk-ico6fg:#7d4d00;
+}
+
+/* ============================================================
+   2) Lolia · 深色（签名皮肤）
+   bg #0f172b / surface #16203a / accent #38bdf8
+   ============================================================ */
+:is(html,body)[data-skin="lolia"][data-mode="dark"]{
+  --sk-bg:#0f172b;
+  --sk-tint1:rgba(56,189,248,.10);
+  --sk-tint2:rgba(45,212,191,.06);
+  --sk-tint3:rgba(99,102,241,.09);
+  --sk-dot:rgba(56,189,248,.09);
+
+  --sk-surface:#16203a;
+  --sk-surface-2:#1b2742;
+  --sk-surface-3:#223052;
+  --sk-line:#2b3b57;
+  --sk-line-2:#3b5074;
+
+  --sk-ink:#e8eef8;
+  --sk-ink-2:#b7c4d8;
+  --sk-ink-3:#a8b8ce;
+
+  --sk-accent:#38bdf8;
+  --sk-on-accent:#06121f;
+  --sk-accent-soft:#182238;
+  --sk-accent-line:#2f6f96;
+
+  --sk-ok:#4ade80;      --sk-ok-soft:rgba(74,222,128,.15);
+  --sk-warn:#fbbf24;    --sk-warn-soft:rgba(251,191,36,.15);
+  --sk-danger:#fd8fa1;  --sk-danger-soft:rgba(251,113,133,.15);
+  --sk-info:#7dd3fc;    --sk-info-soft:rgba(125,211,252,.15);
+
+  --sk-shadow:0 1px 2px rgba(0,0,0,.34),0 10px 26px rgba(0,0,0,.34);
+  --sk-shadow-lg:0 22px 60px rgba(0,0,0,.55);
+  --sk-topbar:rgba(15,23,43,.84);
+  --sk-topbar-line:#223052;
+
+  --sk-hero1:#16233f; --sk-hero2:#1b2a4a; --sk-hero3:#16283a;
+
+  --sk-ico1bg:rgba(56,189,248,.17);  --sk-ico1fg:#7dd3fc;
+  --sk-ico2bg:rgba(45,212,191,.17);  --sk-ico2fg:#5eead4;
+  --sk-ico3bg:rgba(167,139,250,.19); --sk-ico3fg:#c4b5fd;
+  --sk-ico4bg:rgba(74,222,128,.17);  --sk-ico4fg:#86efac;
+  --sk-ico5bg:rgba(244,114,182,.17); --sk-ico5fg:#f9a8d4;
+  --sk-ico6bg:rgba(251,191,36,.17);  --sk-ico6fg:#fcd34d;
+}
+
+/* ============================================================
+   3) MD Expressive · 浅色
+   surface #fef7ff / primary #6750a4
+   ============================================================ */
+:is(html,body)[data-skin="m3"]{
+  --sk-bg:#ece5f3;
+  --sk-tint1:rgba(103,80,164,.10);
+  --sk-tint2:rgba(125,82,96,.07);
+  --sk-tint3:rgba(63,95,181,.06);
+  --sk-dot:rgba(103,80,164,.07);
+
+  --sk-surface:#fef7ff;
+  --sk-surface-2:#f4eefa;
+  --sk-surface-3:#e7dff0;
+  --sk-line:#cfc5dd;
+  --sk-line-2:#79747e;
+
+  --sk-ink:#1d1b20;
+  --sk-ink-2:#49454f;
+  --sk-ink-3:#524c59;
+
+  --sk-accent:#57408d;
+  --sk-on-accent:#ffffff;
+  --sk-accent-soft:#eaddff;
+  --sk-accent-line:#a68ccf;
+
+  --sk-ok:#155c3f;      --sk-ok-soft:#d7f0e3;
+  --sk-warn:#6d4800;    --sk-warn-soft:#fdf0d5;
+  --sk-danger:#9e1c15;  --sk-danger-soft:#fbe9e7;
+  --sk-info:#324a8b;    --sk-info-soft:#e2e9fb;
+
+  --sk-shadow:0 1px 2px rgba(29,27,32,.05),0 6px 18px rgba(29,27,32,.06);
+  --sk-shadow-lg:0 16px 40px rgba(29,27,32,.14);
+  --sk-topbar:rgba(254,247,255,.88);
+  --sk-topbar-line:#cfc5dd;
+
+  --sk-hero1:#eaddff; --sk-hero2:#f3e8ff; --sk-hero3:#dbe4fb;
+
+  --sk-ico1bg:#eaddff; --sk-ico1fg:#4f378b;
+  --sk-ico2bg:#e8def8; --sk-ico2fg:#4a4458;
+  --sk-ico3bg:#ffd8e4; --sk-ico3fg:#633b48;
+  --sk-ico4bg:#d7f0e3; --sk-ico4fg:#155c3f;
+  --sk-ico5bg:#e2e9fb; --sk-ico5fg:#324a8b;
+  --sk-ico6bg:#fdf0d5; --sk-ico6fg:#6d4800;
+}
+
+/* ============================================================
+   4) MD Expressive · 深色
+   surface #141218 / primary #d0bcff
+   ============================================================ */
+:is(html,body)[data-skin="m3"][data-mode="dark"]{
+  --sk-bg:#141218;
+  --sk-tint1:rgba(208,188,255,.09);
+  --sk-tint2:rgba(239,184,200,.06);
+  --sk-tint3:rgba(168,199,250,.06);
+  --sk-dot:rgba(208,188,255,.07);
+
+  --sk-surface:#1d1b20;
+  --sk-surface-2:#211f26;
+  --sk-surface-3:#2b2930;
+  --sk-line:#3a3745;
+  --sk-line-2:#938f99;
+
+  --sk-ink:#e6e0e9;
+  --sk-ink-2:#cac4d0;
+  --sk-ink-3:#b0a9b8;
+
+  --sk-accent:#d0bcff;
+  --sk-on-accent:#381e72;
+  --sk-accent-soft:#282435;
+  --sk-accent-line:#6b5a9e;
+
+  --sk-ok:#6ee7a8;      --sk-ok-soft:#1f3d2e;
+  --sk-warn:#f5c451;    --sk-warn-soft:#3d3220;
+  --sk-danger:#f2b8b5;  --sk-danger-soft:#4a2626;
+  --sk-info:#a8c7fa;    --sk-info-soft:#1f2d44;
+
+  --sk-shadow:0 1px 2px rgba(0,0,0,.40),0 8px 22px rgba(0,0,0,.36);
+  --sk-shadow-lg:0 20px 52px rgba(0,0,0,.58);
+  --sk-topbar:rgba(20,18,24,.86);
+  --sk-topbar-line:#2b2930;
+
+  --sk-hero1:#2a2140; --sk-hero2:#33294d; --sk-hero3:#1f2637;
+
+  --sk-ico1bg:#4f378b; --sk-ico1fg:#eaddff;
+  --sk-ico2bg:#4a4458; --sk-ico2fg:#e8def8;
+  --sk-ico3bg:#633b48; --sk-ico3fg:#ffd8e4;
+  --sk-ico4bg:#1f3d2e; --sk-ico4fg:#86efac;
+  --sk-ico5bg:#1f2d44; --sk-ico5fg:#a8c7fa;
+  --sk-ico6bg:#3d3220; --sk-ico6fg:#f5c451;
+}
+
+/* ============================================================
+   5) 旧主题 · 深色通用层（warm/mint/sky/rose/violet 共用一套中性深色，
+      强调色仍跟随各主题 --t-accent，保证一屏暗色但保留主题个性）
+   ============================================================ */
+:is(html,body)[data-skin="legacy"][data-mode="dark"]{
+  --sk-bg:#16161c;
+  --sk-tint1:rgba(255,255,255,.035);
+  --sk-tint2:rgba(255,255,255,.022);
+  --sk-tint3:rgba(255,255,255,.016);
+  --sk-dot:rgba(255,255,255,.045);
+
+  --sk-surface:#1e1e26;
+  --sk-surface-2:#24242e;
+  --sk-surface-3:#2c2c38;
+  --sk-line:#33333f;
+  --sk-line-2:#454554;
+
+  --sk-ink:#eceaf0;
+  --sk-ink-2:#c2bfcb;
+  --sk-ink-3:#b5b1c0;
+
+  --sk-accent:var(--t-accent,#ff8f7a);
+  --sk-on-accent:#16161c;
+  --sk-accent-soft:#24242e;
+  --sk-accent-line:rgba(255,255,255,.24);
+
+  --sk-ok:#5ed4a8;      --sk-ok-soft:rgba(94,212,168,.15);
+  --sk-warn:#f0bb5c;    --sk-warn-soft:rgba(240,187,92,.15);
+  --sk-danger:#f3969f;  --sk-danger-soft:rgba(243,150,159,.10);
+  --sk-info:#8fb6ea;    --sk-info-soft:rgba(143,182,234,.15);
+
+  --sk-shadow:0 1px 2px rgba(0,0,0,.34),0 10px 24px rgba(0,0,0,.30);
+  --sk-shadow-lg:0 20px 54px rgba(0,0,0,.52);
+  --sk-topbar:rgba(22,22,28,.86);
+  --sk-topbar-line:#2c2c38;
+
+  --sk-hero1:#22222c; --sk-hero2:#262633; --sk-hero3:#1f1f29;
+
+  --sk-ico1bg:rgba(255,255,255,.09); --sk-ico1fg:#ffc4a8;
+  --sk-ico2bg:rgba(255,255,255,.09); --sk-ico2fg:#9fe3cf;
+  --sk-ico3bg:rgba(255,255,255,.09); --sk-ico3fg:#f7b9c8;
+  --sk-ico4bg:rgba(255,255,255,.09); --sk-ico4fg:#aecdff;
+  --sk-ico5bg:rgba(255,255,255,.09); --sk-ico5fg:#cdbcf7;
+  --sk-ico6bg:rgba(255,255,255,.09); --sk-ico6fg:#ffd88f;
+}
+
+/* 旧主题深色层：把各主题强调色提亮到深底上 >=7:1（原色在 #1e1e26 上仅 4.3~7.5） */
+:is(html,body)[data-skin=legacy][data-mode=dark].theme-warm{--sk-accent:#ffb09b}
+:is(html,body)[data-skin=legacy][data-mode=dark].theme-mint{--sk-accent:#7fd8c4}
+:is(html,body)[data-skin=legacy][data-mode=dark].theme-sky{--sk-accent:#8fc9ff}
+:is(html,body)[data-skin=legacy][data-mode=dark].theme-rose{--sk-accent:#f2a2c0}
+:is(html,body)[data-skin=legacy][data-mode=dark].theme-violet{--sk-accent:#c3b4f5}
+
+/* 自动生成层：把 base.css 的字面颜色映射到 --sk-* token。
+   请勿手改；改 gen_skins.py 后重新生成。
+   生成 442 条规则 / 基础 952 条；hex 583、rgba 2、渐变塌缩 22、渐变降级 13。 */
+
+body[data-skin] .badge-logo{
+  background:var(--sk-accent);
+  color:var(--sk-on-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .brand .nm{
+  color:var(--sk-ink);
+}
+body[data-skin] .brand .tm{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .nav a{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .nav a:hover{
+  color:var(--sk-accent);
+}
+body[data-skin] .nav a.on{
+  background:var(--sk-accent);
+  color:var(--sk-on-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .top-clock{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .ico.orange{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .ico.mint{
+  background:var(--sk-ok-soft);
+  color:var(--sk-ok);
+}
+body[data-skin] .ico.pink{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .ico.blue{
+  background:var(--sk-info-soft);
+  color:var(--sk-info);
+}
+body[data-skin] .ico.purple{
+  background:var(--sk-surface-2);
+  color:var(--sk-info);
+}
+body[data-skin] .ico.sun{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] input[type=text], body[data-skin] input[type=date], body[data-skin] input[type=time], body[data-skin] input[type=number], body[data-skin] input[type=password], body[data-skin] select, body[data-skin] textarea{
+  background:var(--sk-surface);
+  border:1.5px solid var(--sk-accent-soft);
+}
+body[data-skin] input:disabled, body[data-skin] select:disabled, body[data-skin] textarea:disabled{
+  background:var(--sk-surface-2);
+  color:var(--sk-ink-3);
+}
+body[data-skin] input::placeholder, body[data-skin] textarea::placeholder{
+  color:var(--sk-ink-3);
+}
+body[data-skin] input:focus, body[data-skin] select:focus, body[data-skin] textarea:focus{
+  border-color:var(--sk-accent);
+  background:var(--sk-surface);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .btn{
+  color:var(--sk-on-accent);
+  background:var(--sk-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .btn:hover{
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .btn.mint{
+  background:var(--sk-ok);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .btn.purple{
+  background:var(--sk-info-soft);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .btn.ghost{
+  background:var(--sk-surface);
+  color:var(--sk-accent);
+  border:1.5px solid var(--sk-accent-soft);
+}
+body[data-skin] .btn.ghost:hover{
+  background:var(--sk-surface);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hero{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .hero::after{
+  background:var(--sk-surface);
+}
+body[data-skin] .hero-greet{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .hero-quote{
+  color:var(--sk-ink);
+}
+body[data-skin] .hero-quote.empty{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .quote-tag{
+  color:var(--sk-accent);
+}
+body[data-skin] .qbtn{
+  color:var(--sk-accent);
+  border:1px solid var(--sk-accent-soft);
+}
+body[data-skin] .qbtn:hover{
+  background:var(--sk-surface);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .qbtn.on{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .bday-hero{
+  background:var(--sk-accent-soft);
+  border:1px solid var(--sk-danger-soft);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .bh-label{
+  color:var(--sk-accent);
+}
+body[data-skin] .bh-names{
+  color:var(--sk-accent);
+}
+body[data-skin] .bh-wish{
+  color:var(--sk-accent);
+}
+body[data-skin] .bday-none{
+  background:var(--sk-surface-2);
+  border:1px dashed var(--sk-accent-soft);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .bday-none b{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .bu-hd{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .bday-item{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .avatar{
+  color:var(--sk-on-accent);
+}
+body[data-skin] .bday-name{
+  color:var(--sk-ink);
+}
+body[data-skin] .bday-date{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .bday-days{
+  color:var(--sk-accent);
+}
+body[data-skin] .bday-days.today{
+  color:var(--sk-accent);
+}
+body[data-skin] .hero-by{
+  color:var(--sk-accent);
+}
+body[data-skin] .daily-card.exam{
+  background:var(--sk-surface);
+  border-color:var(--sk-info-soft);
+}
+body[data-skin] .daily-card.clock{
+  background:var(--sk-surface);
+  border-color:var(--sk-info-soft);
+}
+body[data-skin] .daily-card.remind{
+  background:var(--sk-surface);
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .daily-hd{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .daily-hd a{
+  color:var(--sk-info);
+}
+body[data-skin] .exam-num{
+  color:var(--sk-info);
+}
+body[data-skin] .exam-num small{
+  color:var(--sk-info);
+}
+body[data-skin] .exam-sub{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .exam-note{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-weekend-note{
+  border-top:1px dashed var(--sk-accent-soft);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .remind-line{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .remind-line .rdot{
+  background:var(--sk-accent);
+}
+body[data-skin] .remind-line.done .rdot{
+  background:var(--sk-ok-soft);
+}
+body[data-skin] .remind-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .clock-time{
+  color:var(--sk-info);
+}
+body[data-skin] .clock-date{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .clock-up{
+  color:var(--sk-ink-3);
+  border-top:1px dashed var(--sk-line);
+}
+body[data-skin] .tt-hd{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .tt-day{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tt-now{
+  background:var(--sk-surface-2);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .tt-now.now{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .tt-now .t1{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .tt-now.now .t1{
+  color:var(--sk-accent);
+}
+body[data-skin] .tt-now .t2{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tt-row{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .tt-row .idx{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tt-row .time{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tt-row .subj{
+  color:var(--sk-ink);
+}
+body[data-skin] .tt-row .state{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tt-row.now{
+  background:var(--sk-accent-soft);
+  border-color:var(--sk-accent-soft);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .tt-row.now .idx, body[data-skin] .tt-row.now .state{
+  color:var(--sk-accent);
+}
+body[data-skin] .tt-row.now .subj{
+  color:var(--sk-accent);
+}
+body[data-skin] .tt-row.now .time{
+  color:var(--sk-accent);
+}
+body[data-skin] .tt-row.next{
+  border-color:var(--sk-accent-soft);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .tt-row.next .state{
+  color:var(--sk-accent);
+}
+body[data-skin] .tt-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tt-lunch{
+  border-top:1px dashed var(--sk-line);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .toc-hd h2{
+  color:var(--sk-ink);
+}
+body[data-skin] .toc-hd span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .toc-item:hover{
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .toc-item::after{
+  background:var(--tc,var(--sk-accent-soft));
+}
+body[data-skin] .toc-ico{
+  background:var(--tc,var(--sk-accent-soft));
+}
+body[data-skin] .toc-item h3{
+  color:var(--sk-ink);
+}
+body[data-skin] .toc-item p{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .toc-item .go{
+  color:var(--tg,var(--sk-accent));
+}
+body[data-skin] .toc-item .cnt{
+  color:var(--sk-on-accent);
+  background:var(--tg,var(--sk-accent));
+}
+body[data-skin] .cal-mon{
+  color:var(--sk-ink);
+}
+body[data-skin] .cal-nav button{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-accent);
+}
+body[data-skin] .cal-nav button:hover{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .cal-wd{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .cal-day{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .cal-day:hover{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .cal-day.today{
+  box-shadow:var(--sk-shadow);
+  color:var(--sk-accent);
+}
+body[data-skin] .cal-day.sel{
+  background:var(--sk-accent);
+  color:var(--sk-on-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .cal-dot{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .cal-day.sel .cal-dot{
+  background:var(--sk-surface);
+}
+body[data-skin] .cal-foot{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .cal-foot button{
+  color:var(--sk-accent);
+}
+body[data-skin] .cal-foot button:hover{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .subj-chip{
+  background:var(--sk-surface-2);
+  box-shadow:var(--sk-shadow);
+  color:var(--sk-ink);
+}
+body[data-skin] .hw-item{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .hw-item::before{
+  background:var(--c,var(--sk-accent-soft));
+}
+body[data-skin] .hw-item:hover{
+  box-shadow:var(--sk-shadow);
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .hw-item.done{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .hw-item.done .hw-title{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-check{
+  border:2.5px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .hw-check:hover{
+  border-color:var(--sk-accent);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .hw-item.done .hw-check{
+  background:var(--c,var(--sk-accent));
+  color:var(--sk-on-accent);
+}
+body[data-skin] .hw-title{
+  color:var(--sk-ink);
+}
+body[data-skin] .hw-chip{
+  color:var(--sk-ink-3);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .hw-chip.due{
+  color:var(--sk-accent);
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .hw-chip.over{
+  color:var(--sk-accent);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .hw-note{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-foot{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-del{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-del:hover{
+  background:var(--sk-surface-2);
+  color:var(--sk-danger);
+}
+body[data-skin] .hw-title-input{
+  color:var(--sk-ink);
+}
+body[data-skin] .hw-title-input:hover{
+  border-color:var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .hw-title-input:focus{
+  border-color:var(--sk-accent);
+  background:var(--sk-surface);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .hw-title-input::placeholder{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-item.done .hw-title-input{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-add-btn{
+  border:1.5px dashed var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-accent);
+}
+body[data-skin] .hw-add-btn:hover{
+  border-color:var(--sk-accent);
+  background:var(--sk-surface-2);
+  color:var(--sk-accent);
+}
+body[data-skin] .hw-add-panel{
+  border:1.5px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .hw-add-fields label{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-add-fields input[type=checkbox]{
+  accent-color:var(--sk-accent);
+}
+body[data-skin] .hw-add-fields input:disabled{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .hw-mini.add{
+  background:var(--sk-accent);
+  color:var(--sk-on-accent);
+}
+body[data-skin] .hw-mini.add:hover{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .hw-mini.cancel{
+  background:var(--sk-surface-2);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-mini.cancel:hover{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .hd-tip{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .display-mode-btn{
+  color:var(--sk-on-accent);
+  background:var(--sk-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .display-mode-btn:hover{
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .board-exit{
+  background:var(--sk-accent);
+  color:var(--sk-on-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .board-exit:hover{
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .board-tool-btn{
+  border:1.5px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .board-tool-btn:hover{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .hw-card{
+  border:1.5px dashed var(--sk-accent-soft);
+  background:var(--sk-surface);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .hw-card-hd{
+  border-bottom:1px dashed var(--sk-accent-soft);
+}
+body[data-skin] .hw-card-sub{
+  color:var(--c,var(--sk-ink-3));
+}
+body[data-skin] .hw-card-cnt{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .hw-card-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .leave-list{
+  scrollbar-color:var(--sk-line-2) transparent transparent;
+}
+body[data-skin] .leave-list::-webkit-scrollbar-thumb{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .leave-chip{
+  color:var(--sk-ink);
+}
+body[data-skin] .leave-chip:hover{
+  color:var(--sk-accent);
+}
+body[data-skin] .leave-chip .dot{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .leave-chip .rs{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .leave-chip.ret{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .leave-chip.ret .dot{
+  background:var(--sk-ok-soft);
+}
+body[data-skin] .mini-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .mini-note{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .lv-stat>div{
+  background:var(--sk-surface-2);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .lv-stat .stat-click:hover{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .lv-stat .stat-click:focus-visible{
+  outline:2px solid var(--sk-accent);
+}
+body[data-skin] .lv-stat b{
+  color:var(--sk-ink);
+}
+body[data-skin] .lv-stat span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .lv-stat .warn{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .lv-stat .warn b{
+  color:var(--sk-accent);
+}
+body[data-skin] .lv-stat .ok b{
+  color:var(--sk-ok);
+}
+body[data-skin] .remind-item{
+  color:var(--sk-ink);
+  background:var(--sk-surface);
+  border:1px solid var(--sk-accent-soft);
+}
+body[data-skin] .remind-item:hover{
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .remind-item .rd{
+  background:var(--sk-accent);
+}
+body[data-skin] .remind-item .rm-due-tip{
+  color:var(--sk-accent);
+}
+body[data-skin] .rm-due-row{
+  border:1px dashed var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .rm-due-row label{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .rm-due-hint{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sc-line{
+  color:var(--sk-ink-2);
+  background:var(--sk-surface);
+}
+body[data-skin] .page-hd h1{
+  color:var(--sk-ink);
+}
+body[data-skin] .page-hd p{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tool-result{
+  border:1px dashed var(--sk-accent-soft);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .tool-result .num{
+  color:var(--sk-ink);
+}
+body[data-skin] #pickStudentName{
+  color:var(--sk-ink);
+}
+body[data-skin] .tool-tip{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tool-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .rnd-form .tilde{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .echo-form{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .echo-tip{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .echo-list-hd{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .echo-item{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .echo-item .q{
+  color:var(--sk-ink);
+}
+body[data-skin] .echo-item .tag{
+  color:var(--sk-accent);
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .echo-item .by{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .echo-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .link-item{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .link-ico{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .link-name{
+  color:var(--sk-ink);
+}
+body[data-skin] .link-host{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .link-go{
+  color:var(--sk-accent);
+}
+body[data-skin] .link-del{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .link-del:hover{
+  background:var(--sk-surface-2);
+  color:var(--sk-danger);
+}
+body[data-skin] .link-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .dev-stat>span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .dev-stat b{
+  color:var(--sk-ink);
+}
+body[data-skin] .dev-stat b small{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .issue-form{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .issue-tip{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .issue-board-hd{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .issue-filter-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .issue-item{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .issue-item.resolved{
+  background:var(--sk-surface);
+  border-color:var(--sk-line);
+}
+body[data-skin] .issue-check{
+  border:1.5px solid var(--sk-accent);
+  background:var(--sk-surface);
+  color:var(--sk-on-accent);
+}
+body[data-skin] .issue-check.on{
+  background:var(--sk-ok);
+  border-color:var(--sk-ok);
+}
+body[data-skin] button.issue-check:hover{
+  border-color:var(--sk-ok);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .issue-title{
+  color:var(--sk-ink);
+}
+body[data-skin] .issue-title.done{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .issue-sub{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .issue-status{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .issue-status.done{
+  background:var(--sk-surface-2);
+  color:var(--sk-ok);
+}
+body[data-skin] .issue-detail{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .issue-reply{
+  color:var(--sk-ink-2);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .issue-reply .who{
+  color:var(--sk-accent);
+}
+body[data-skin] .issue-reply .when{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .issue-divider{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .issue-divider:before, body[data-skin] .issue-divider:after{
+  background:var(--sk-surface-3);
+}
+body[data-skin] .issue-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .period-chip span{
+  border:1.5px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .period-chip:hover span{
+  border-color:var(--sk-accent-soft);
+  background:var(--sk-surface-2);
+  color:var(--sk-accent);
+}
+body[data-skin] .period-chip input:checked + span{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-ok);
+  color:var(--sk-ok);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .period-chip input:focus-visible + span{
+  outline:2px solid var(--sk-ok);
+}
+body[data-skin] .period-sum{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .leave-card{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-accent-soft);
+  color:var(--sk-ink);
+}
+body[data-skin] .leave-card.ret{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .leave-card .dot{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .leave-card.ret .dot{
+  background:var(--sk-ok-soft);
+}
+body[data-skin] .leave-card .rs{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .leave-card .x{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .leave-card .x:hover{
+  color:var(--sk-danger);
+}
+body[data-skin] table.lv-table th{
+  color:var(--sk-ink-3);
+  border-bottom:1px solid var(--sk-line);
+}
+body[data-skin] table.lv-table td{
+  border-bottom:1px solid var(--sk-line);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .tag-pill{
+  background:var(--sk-surface-2);
+  color:var(--sk-ok);
+}
+body[data-skin] .date-item{
+  background:var(--sk-surface);
+}
+body[data-skin] .date-item:hover{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .date-item.on{
+  background:var(--sk-accent-soft);
+  border-color:var(--sk-accent-soft);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .date-item .dd{
+  color:var(--sk-ink);
+}
+body[data-skin] .date-item .dw{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .journal-day-hd{
+  border-bottom:1px dashed var(--sk-accent-soft);
+}
+body[data-skin] .journal-day-hd .big{
+  color:var(--sk-ink);
+}
+body[data-skin] .journal-day-hd .wk{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .jsec-t{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .jsec-t i{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .j-empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .msg-item{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-accent-soft);
+}
+body[data-skin] .msg-who{
+  color:var(--sk-accent);
+}
+body[data-skin] .msg-time{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .msg-tx{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .footbar{
+  border:1px solid var(--sk-line);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .role-tag.admin{
+  background:var(--sk-ok-soft);
+  color:var(--sk-ok);
+}
+body[data-skin] .role-tag.guest{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .role-tag.screen{
+  background:var(--sk-surface-2);
+  color:var(--sk-info);
+}
+body[data-skin] .perm-note{
+  background:var(--sk-surface-2);
+  border:1px dashed var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .sync-foot{
+  border:1px dashed var(--sk-line);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-foot b{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-dot{
+  background:var(--sk-surface-3);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .sync-dot.ok{
+  background:var(--sk-ok);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .sync-dot.err{
+  background:var(--sk-danger-soft);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .sync-sep{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-err{
+  color:var(--sk-danger);
+}
+body[data-skin] .sync-card .sync-desc{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .perm-item{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .perm-item:hover{
+  border-color:var(--sk-accent-soft);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .perm-item input{
+  accent-color:var(--sk-accent);
+}
+body[data-skin] .perm-item b{
+  color:var(--sk-ink);
+}
+body[data-skin] .perm-item i{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .maint-repo{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .maint-notice.apology{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .maint-notice.recruit{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-ok-soft);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .repo-meta b{
+  color:var(--sk-ink);
+}
+body[data-skin] .repo-meta span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .repo-link{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink);
+}
+body[data-skin] .repo-link:hover{
+  border-color:var(--sk-accent);
+  background:var(--sk-surface-2);
+  color:var(--sk-ink);
+}
+body[data-skin] .cl-item{
+  border-top:1px dashed var(--sk-accent-soft);
+}
+body[data-skin] .cl-ver{
+  color:var(--sk-accent);
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .cl-head b{
+  color:var(--sk-ink);
+}
+body[data-skin] .cl-date{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .cl-list{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .usage-badge{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .usage-kicker{
+  color:var(--sk-accent);
+}
+body[data-skin] .usage-top h2{
+  color:var(--sk-ink);
+}
+body[data-skin] .usage-top p{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .usage-main{
+  background:var(--sk-surface-2);
+  border:1px solid var(--sk-accent-soft);
+}
+body[data-skin] .usage-main span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .usage-main b{
+  color:var(--sk-ink);
+}
+body[data-skin] .usage-grid div{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .usage-grid span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .usage-grid b{
+  color:var(--sk-ink);
+}
+body[data-skin] .usage-bar{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .usage-bar i{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .usage-foot{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .usage-cost{
+  background:var(--sk-surface-2);
+  border:1px dashed var(--sk-accent-soft);
+}
+body[data-skin] .usage-cost span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .usage-cost b{
+  color:var(--sk-accent);
+}
+body[data-skin] .usage-cost small{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .usage-fish{
+  background:var(--sk-surface-2);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .usage-fish b{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .usage-fish span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-state{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-hd h2{
+  color:var(--sk-ink);
+}
+body[data-skin] .sync-dir button{
+  border:1.5px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-dir button small{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-dir button.on{
+  border-color:var(--sk-accent);
+  background:var(--sk-surface-2);
+  color:var(--sk-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .sync-dir button.on small{
+  color:var(--sk-accent);
+}
+body[data-skin] .sync-desc{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-cat{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .sync-cat:hover{
+  border-color:var(--sk-accent-soft);
+  background:var(--sk-surface-2);
+}
+body[data-skin] .sync-cat.disabled{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .sync-cat input{
+  accent-color:var(--sk-accent);
+}
+body[data-skin] .sync-cat-body b{
+  color:var(--sk-ink);
+}
+body[data-skin] .sync-cat-body i{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-cat-counts{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-cat-counts b{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-times{
+  color:var(--sk-ink-3);
+  border:1px dashed var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .sync-times b{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-times.stale{
+  border-color:var(--sk-accent);
+  background:var(--sk-surface-2);
+  color:var(--sk-accent);
+}
+body[data-skin] .sync-backup-row{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-make-row{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-make-row input{
+  accent-color:var(--sk-accent);
+}
+body[data-skin] .sync-local{
+  border:1px dashed var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-local span{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-download{
+  border:1px dashed var(--sk-line);
+  background:var(--sk-surface);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-download span{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-download a{
+  color:var(--sk-info);
+}
+body[data-skin] .sync-download b{
+  color:var(--sk-accent);
+}
+body[data-skin] .sync-local b{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .sync-warn{
+  background:var(--sk-surface-2);
+  border:1px dashed var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .login-gate{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .login-card{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .login-logo{
+  background:var(--sk-accent);
+  color:var(--sk-on-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .login-card h1{
+  color:var(--sk-ink);
+}
+body[data-skin] .login-sub{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .login-choice{
+  border:1.5px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .login-choice:hover{
+  border-color:var(--sk-accent-soft);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .login-choice:focus-visible{
+  outline:2px solid var(--sk-accent);
+}
+body[data-skin] .login-choice b{
+  color:var(--sk-ink);
+}
+body[data-skin] .login-choice span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .login-choice.admin{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .login-choice.screen{
+  background:var(--sk-surface);
+}
+body[data-skin] .login-remember{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .login-remember input{
+  accent-color:var(--sk-accent);
+}
+body[data-skin] .login-err{
+  color:var(--sk-danger);
+}
+body[data-skin] .login-foot{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .egg-card{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-accent-soft);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .egg-ico{
+  background:var(--sk-accent-soft);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .egg-kicker{
+  color:var(--sk-accent);
+}
+body[data-skin] .egg-text{
+  color:var(--sk-ink);
+}
+body[data-skin] .egg-card.edit textarea{
+  border:1.5px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink);
+}
+body[data-skin] .egg-card.edit textarea:focus{
+  border-color:var(--sk-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .egg-edit-foot span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .stu-total-box{
+  border:1.5px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .stu-total-box b{
+  color:var(--sk-accent);
+}
+body[data-skin] .stu-list{
+  scrollbar-color:var(--sk-line-2) transparent transparent;
+}
+body[data-skin] .stu-list::-webkit-scrollbar-thumb{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .stu-row{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .stu-row .stu-name{
+  color:var(--sk-ink);
+}
+body[data-skin] .stu-row .stu-bd{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .stu-edit, body[data-skin] .stu-del{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .stu-edit:hover{
+  background:var(--sk-surface-2);
+  color:var(--sk-ok);
+}
+body[data-skin] .stu-del:hover{
+  background:var(--sk-surface-2);
+  color:var(--sk-danger);
+}
+body[data-skin] .stu-more, body[data-skin] .leave-more{
+  color:var(--sk-accent);
+}
+body[data-skin] .stu-more:hover, body[data-skin] .leave-more:hover{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .stu-picker{
+  border:1px dashed var(--sk-accent-soft);
+}
+body[data-skin] .stu-pick span{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .stu-pick span::before{
+  border:1.5px solid var(--sk-accent);
+  background:var(--sk-surface);
+}
+body[data-skin] .stu-pick input:checked+span{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-ok);
+  color:var(--sk-ok);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .stu-pick input:checked+span::before{
+  background:var(--sk-ok);
+  border-color:var(--sk-ok);
+  color:var(--sk-on-accent);
+}
+body[data-skin] .stu-pick:hover span{
+  border-color:var(--sk-accent-soft);
+}
+body[data-skin] .stu-pick-tools{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .stu-pick-count{
+  color:var(--sk-accent);
+}
+body[data-skin] .roster-title{
+  color:var(--sk-ink);
+}
+body[data-skin] .roster-desc{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .roster-item{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .roster-item input{
+  accent-color:var(--sk-accent);
+}
+body[data-skin] .roster-av{
+  color:var(--sk-on-accent);
+  background:var(--sk-accent);
+}
+body[data-skin] .roster-nm{
+  color:var(--sk-ink);
+}
+body[data-skin] .roster-st{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .roster-count{
+  color:var(--sk-accent);
+}
+body[data-skin] .teacher-row{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .teacher-name{
+  color:var(--sk-ink);
+}
+body[data-skin] .teacher-sub{
+  color:var(--sk-on-accent);
+}
+body[data-skin] .teacher-role{
+  color:var(--sk-accent);
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .teacher-bd{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .ci-kicker{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .classinfo-card h2{
+  color:var(--sk-ink);
+}
+body[data-skin] .ci-sub{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .ci-grid > div{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-accent-soft);
+}
+body[data-skin] .ci-grid span{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .ci-grid b{
+  color:var(--sk-accent);
+}
+body[data-skin] .ci-grid em{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .ci-head{
+  background:var(--sk-surface-2);
+  color:var(--sk-ok);
+}
+body[data-skin] .ci-trow{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+  color:var(--sk-ink);
+}
+body[data-skin] .ci-trow i{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .archive-hd h2{
+  color:var(--sk-ink);
+}
+body[data-skin] .toast{
+  color:var(--sk-on-accent);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] ::-webkit-scrollbar-thumb{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] ::-webkit-scrollbar-thumb:hover{
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .tt-tag{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .tt-week-nav .tt-week-label{
+  color:var(--sk-ink);
+}
+body[data-skin] table.tt-week{
+  background:var(--sk-surface);
+}
+body[data-skin] table.tt-week th, body[data-skin] table.tt-week td{
+  border:1px solid var(--sk-accent-soft);
+  color:var(--sk-ink-2);
+}
+body[data-skin] table.tt-week th{
+  background:var(--sk-surface-2);
+  color:var(--sk-ink-2);
+}
+body[data-skin] table.tt-week th.today-col{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] table.tt-week td{
+  background:var(--sk-surface);
+}
+body[data-skin] table.tt-week td.today-col{
+  background:var(--sk-surface-2);
+}
+body[data-skin] table.tt-week td.has-tag{
+  color:var(--sk-accent);
+}
+body[data-skin] table.tt-week td.empty{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .tt-week-note{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .clock-up-big{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .clock-cloud{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .clock-sub{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .clock-sub b{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .pref-row label{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .pref-line input[type=range]{
+  accent-color:var(--sk-accent);
+}
+body[data-skin] .pref-val{
+  color:var(--sk-accent);
+}
+body[data-skin] .pref-check{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .pref-note{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .pref-desc{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .seg-tabs button{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .seg-tabs button.on{
+  background:var(--sk-accent);
+  color:var(--sk-on-accent);
+}
+body[data-skin] .swap-side{
+  border:1px dashed var(--sk-accent-soft);
+  background:var(--sk-surface);
+}
+body[data-skin] .swap-side b{
+  color:var(--sk-ink-2);
+}
+body[data-skin] .swap-preview{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-ok-soft);
+  color:var(--sk-ok);
+}
+body[data-skin] .swap-list .swap-row{
+  border-bottom:1px dashed var(--sk-line);
+}
+body[data-skin] .swap-row .swap-type{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .swap-row .swap-main{
+  color:var(--sk-ink);
+}
+body[data-skin] .swap-row .swap-main i{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .stu-row.locked{
+  background:var(--sk-surface-2);
+}
+body[data-skin] .stu-lock{
+  color:var(--sk-accent);
+  background:var(--sk-accent-soft);
+}
+body[data-skin] .remind-tab{
+  border:1px solid var(--sk-accent-soft);
+  background:var(--sk-surface);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .remind-tab.on{
+  background:var(--sk-accent);
+  color:var(--sk-on-accent);
+}
+body[data-skin] .swap-hint{
+  color:var(--sk-ink-3);
+}
+body[data-skin] .swap-item{
+  border-bottom:1px dashed var(--sk-line);
+}
+body[data-skin] .swap-tag{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+}
+body[data-skin] .swap-txt{
+  color:var(--sk-ink);
+}
+body[data-skin] .top-clock:hover .t{
+  color:var(--sk-accent);
+}
+
+/* ============================================================
+   主题皮肤 · 手工修正层（skins-fix.css）
+   只写颜色类属性：不含 font-size / 布局 / 尺寸。
+   覆盖：骨架背景、毛玻璃顶栏、渐变面板、遮罩、特殊 inset 阴影、
+        以及基础层 7 条 !important 强制规则。
+   ============================================================ */
+
+/* ---------- 1. 页面骨架 ---------- */
+body[data-skin]{
+  background:
+    radial-gradient(1200px 600px at 8% -8%, var(--sk-tint1) 0%, transparent 62%),
+    radial-gradient(1000px 500px at 95% 0%, var(--sk-tint2) 0%, transparent 58%),
+    radial-gradient(900px 500px at 60% 100%, var(--sk-tint3) 0%, transparent 62%),
+    var(--sk-bg);
+}
+body[data-skin]::before{
+  background-image:radial-gradient(var(--sk-dot) 1px, transparent 1px);
+}
+body[data-skin] .topbar{
+  background:var(--sk-topbar);
+  border-bottom:1px solid var(--sk-topbar-line);
+}
+
+/* ---------- 2. 卡片分层：暗色靠阴影 + 强描边，避免发糊 ---------- */
+body[data-skin][data-mode="dark"] .card{
+  border-color:var(--sk-line-2);
+  box-shadow:var(--sk-shadow);
+}
+
+/* ---------- 3. 通用按钮：基础层 theme-* 的 !important 会染色，逐条同权重覆盖 ---------- */
+body[data-skin] .nav a.on,
+body[data-skin] .btn:not(.ghost),
+body[data-skin] .cal-day.sel,
+body[data-skin] .brand-badge{
+  background:var(--sk-accent)!important;
+  color:var(--sk-on-accent)!important;
+  border-color:transparent!important;
+}
+body[data-skin] .btn.mint{background:var(--sk-ok)!important;color:var(--sk-on-accent)!important}
+body[data-skin] .btn.purple{background:var(--sk-info)!important;color:var(--sk-on-accent)!important}
+body[data-skin] .btn.ghost{
+  background:var(--sk-surface)!important;
+  color:var(--sk-accent)!important;
+  border:1.5px solid var(--sk-line-2)!important;
+}
+body[data-skin] .btn.ghost:hover{background:var(--sk-surface-2)!important}
+
+/* ---------- 4. 首页主视觉 ---------- */
+body[data-skin] .hero{
+  background:linear-gradient(120deg,var(--sk-hero1) 0%,var(--sk-hero2) 42%,var(--sk-hero3) 100%);
+  border:1px solid var(--sk-line);
+}
+body[data-skin] .hero::after{
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);
+}
+body[data-skin][data-mode="dark"] .hero::after{
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.10),rgba(255,255,255,0) 70%);
+}
+body[data-skin] .hero-quote::before,
+body[data-skin] .hero-quote::after{color:var(--sk-accent-line)}
+body[data-skin] .quote-tag{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-accent-line);
+  color:var(--sk-ink-2);
+}
+body[data-skin] .qbtn{
+  background:var(--sk-surface);
+  color:var(--sk-accent);
+  border:1px solid var(--sk-line-2);
+}
+body[data-skin] .qbtn:hover{background:var(--sk-surface-2);box-shadow:var(--sk-shadow)}
+body[data-skin] .qbtn.on{
+  background:var(--sk-accent-soft);
+  color:var(--sk-accent);
+  border-color:var(--sk-accent-line);
+}
+
+/* 生日栏 */
+body[data-skin] .bday-hero{
+  background:linear-gradient(125deg,var(--sk-accent-soft) 0%,var(--sk-hero2) 55%,var(--sk-accent-soft) 100%);
+  border:1px solid var(--sk-accent-line);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .bh-label{color:var(--sk-accent)}
+body[data-skin] .bh-names{color:var(--sk-ink)}
+body[data-skin] .bh-wish{color:var(--sk-ink-2)}
+
+/* 首页三张每日卡：用淡淡的主题渐变替代被塌缩的实色 */
+body[data-skin] .daily-card.exam{
+  background:linear-gradient(135deg,var(--sk-info-soft),var(--sk-surface));
+  border-color:var(--sk-line);
+}
+body[data-skin] .daily-card.clock{
+  background:linear-gradient(135deg,var(--sk-accent-soft),var(--sk-surface));
+  border-color:var(--sk-line);
+}
+body[data-skin] .daily-card.remind{
+  background:linear-gradient(135deg,var(--sk-warn-soft),var(--sk-surface));
+  border-color:var(--sk-line);
+}
+
+/* ---------- 5. 图标六色（顶栏/卡片头）---------- */
+body[data-skin] .ico.orange{background:var(--sk-ico1bg);color:var(--sk-ico1fg)}
+body[data-skin] .ico.mint{background:var(--sk-ico4bg);color:var(--sk-ico4fg)}
+body[data-skin] .ico.pink{background:var(--sk-ico3bg);color:var(--sk-ico3fg)}
+body[data-skin] .ico.blue{background:var(--sk-ico5bg);color:var(--sk-ico5fg)}
+body[data-skin] .ico.purple{background:var(--sk-ico2bg);color:var(--sk-ico2fg)}
+body[data-skin] .ico.sun{background:var(--sk-ico6bg);color:var(--sk-ico6fg)}
+
+/* ---------- 6. 必须保留的 inset 阴影（auto 层已塌缩）---------- */
+body[data-skin] .cal-day.today{
+  box-shadow:inset 0 0 0 1.5px var(--sk-accent);
+  color:var(--sk-accent);
+}
+body[data-skin] .subj-chip{
+  box-shadow:inset 4px 0 0 var(--c,var(--sk-accent));
+  background:var(--sk-surface-2);
+}
+body[data-skin] .stu-pick input:checked+span{
+  box-shadow:inset 0 0 0 1px var(--sk-ok);
+}
+body[data-skin] .display-mode-btn,
+body[data-skin] .board-exit{
+  box-shadow:var(--sk-shadow-lg),inset 0 1px 0 rgba(255,255,255,.22);
+}
+
+/* ---------- 7. 半透明面板（auto 层因 alpha 被丢弃）---------- */
+body[data-skin] .footbar{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .sync-foot{
+  background:var(--sk-surface);
+  border:1px dashed var(--sk-line-2);
+  color:var(--sk-ink-3);
+}
+body[data-skin] .toast{
+  background:var(--sk-ink);
+  color:var(--sk-bg);
+  box-shadow:0 0 0 1px var(--sk-line-2), var(--sk-shadow-lg);
+}
+body[data-skin][data-mode="dark"] .toast{
+  background:var(--sk-surface-3);
+  color:var(--sk-ink);
+  box-shadow:0 0 0 1px var(--sk-line-2), var(--sk-shadow-lg);
+}
+
+/* ---------- 8. 登录门禁 ---------- */
+body[data-skin] .login-gate{
+  background:
+    radial-gradient(900px 520px at 12% 0%, var(--sk-tint1) 0%, transparent 64%),
+    radial-gradient(800px 500px at 100% 100%, var(--sk-tint2) 0%, transparent 62%),
+    var(--sk-bg);
+}
+body[data-skin] .login-card{
+  background:var(--sk-surface);
+  border:1px solid var(--sk-line);
+  box-shadow:var(--sk-shadow-lg);
+}
+body[data-skin] .login-choice{
+  border:1.5px solid var(--sk-line-2);
+  background:var(--sk-surface);
+}
+body[data-skin] .login-choice:hover{
+  border-color:var(--sk-accent);
+  background:var(--sk-surface-2);
+  box-shadow:var(--sk-shadow);
+}
+body[data-skin] .login-choice.admin{background:var(--sk-accent-soft);border-color:var(--sk-accent-line)}
+body[data-skin] .login-choice.screen{background:var(--sk-info-soft);border-color:var(--sk-line-2)}
+
+/* ---------- 9. 弹窗遮罩 ---------- */
+body[data-skin] .egg-mask{background:rgba(12,18,30,.46)}
+body[data-skin][data-mode="dark"] .egg-mask{background:rgba(0,0,0,.60)}
+
+/* ---------- 10. 滚动条 ---------- */
+/* 本页 html 无 overflow，视口滚动条由 body 传播而来，因此根滚动条必须用
+   body[data-skin]::-webkit-scrollbar-thumb（无后代空格）才能命中；
+   html[data-skin] 只改到计算样式、不参与绘制，实测无效。 */
+body[data-skin]::-webkit-scrollbar-thumb{background:var(--sk-line-2)}
+body[data-skin]::-webkit-scrollbar-thumb:hover{background:var(--sk-accent-line)}
+body[data-skin] ::-webkit-scrollbar-thumb{background:var(--sk-line-2)}
+body[data-skin] ::-webkit-scrollbar-thumb:hover{background:var(--sk-accent-line)}
+
+/* ---------- 11. 杂项：用中性描边替换过艳的 accent-soft 边框 ---------- */
+body[data-skin] .hw-card{border:1.5px dashed var(--sk-line-2)}
+body[data-skin] .hw-card-hd{border-bottom:1px dashed var(--sk-line)}
+body[data-skin] .hw-chip.over{color:var(--sk-danger);background:var(--sk-danger-soft)}
+body[data-skin] .msg-item{border:1px solid var(--sk-line)}
+body[data-skin] .perm-item{border:1px solid var(--sk-line)}
+body[data-skin] .perm-note{border:1px dashed var(--sk-line-2);color:var(--sk-ink-2);background:var(--sk-surface-2)}
+body[data-skin] .sync-cat{border:1px solid var(--sk-line)}
+body[data-skin] .sync-cat:hover{border-color:var(--sk-accent);background:var(--sk-surface-2)}
+body[data-skin] .sync-dir button{border:1.5px solid var(--sk-line-2)}
+body[data-skin] .sync-dir button.on{border-color:var(--sk-accent);background:var(--sk-accent-soft);color:var(--sk-accent)}
+body[data-skin] .sync-times,
+body[data-skin] .sync-local{border:1px dashed var(--sk-line-2)}
+body[data-skin] .sync-warn{border:1px dashed var(--sk-line-2);background:var(--sk-warn-soft);color:var(--sk-warn)}
+body[data-skin] .sync-download{border:1px dashed var(--sk-line-2);background:var(--sk-surface-2)}
+body[data-skin] .egg-card{border:1px solid var(--sk-line)}
+body[data-skin] .egg-card.edit textarea{border:1.5px solid var(--sk-line-2)}
+body[data-skin] .roster-item{border:1px solid var(--sk-line)}
+body[data-skin] .ci-grid > div{border:1px solid var(--sk-line)}
+body[data-skin] .usage-main{border:1px solid var(--sk-line)}
+body[data-skin] .usage-cost{border:1px dashed var(--sk-line-2)}
+body[data-skin] .usage-grid div{border:1px solid var(--sk-line)}
+body[data-skin] .theme-opt{border:1px solid var(--sk-line)}
+body[data-skin] table.tt-week th,
+body[data-skin] table.tt-week td{border:1px solid var(--sk-line)}
+body[data-skin] .tt-week-note{color:var(--sk-ink-3)}
+body[data-skin] .leave-card{border:1px solid var(--sk-line)}
+body[data-skin] .msg-item .msg-reply{border:1px dashed var(--sk-line-2)}
+body[data-skin] .issue-form,
+body[data-skin] .echo-form{border:1px solid var(--sk-line)}
+body[data-skin] .link-item{border:1px solid var(--sk-line)}
+
+/* ---------- 12. 目录卡图标：JS 会内联 --tc 亮色，皮肤下统一收敛 ---------- */
+body[data-skin] .toc-ico{background:var(--sk-accent-soft)!important;color:var(--sk-accent)}
+body[data-skin] .toc-item::after{background:var(--sk-accent-soft)!important;opacity:.42}
+body[data-skin] .toc-item:hover::after{opacity:.62}
+body[data-skin] .toc-item .cnt{color:var(--sk-on-accent)}
+
+/* ---------- 13. 表单下拉箭头（原为暖棕色，皮肤下改中性）---------- */
+/* auto 层的 background 简写把 background-repeat/position/size 重置为 initial，
+   导致箭头平铺满整框——这里显式补回，与 base.css 的 select 规则保持同一几何。 */
+body[data-skin] select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236f7a8c' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  background-size:12px 12px;
+}
+body[data-skin][data-mode="dark"] select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23a8b6cc' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  background-size:12px 12px;
+}
+
+/* ---------- 15. 勾选框：未选中时的对勾字符应隐去（基础层用 color:#fff 于白底）---------- */
+body[data-skin] .issue-check{
+  color:transparent;
+}
+body[data-skin] .issue-check.on{
+  color:var(--sk-on-accent);
+}
+
+/* ---------- 14. 显示模式（大屏）：保持高对比，不加任何尺寸变化 ---------- */
+body[data-skin].board-display .hw-item{background:none!important;border:0!important;box-shadow:none!important}
+body[data-skin].board-display .subj-chip{background:transparent;box-shadow:inset 4px 0 0 var(--c,var(--sk-accent))}
+body[data-skin].board-display .hw-chip{background:none!important;border:0!important}
+body[data-skin].board-display .hw-chip.due{color:var(--sk-accent)!important}
+body[data-skin].board-display .hw-chip.over{color:var(--sk-danger)!important}
+body[data-skin].board-display .hw-title{color:var(--sk-ink)}
+body[data-skin].board-display .card{background:var(--sk-surface)}
+
+/* ---------- 16. 深色下原生控件（勾选框/滚动条/下拉）跟随暗色，避免刺眼白块 ---------- */
+body[data-skin][data-mode="dark"]{
+  color-scheme:dark;
+}
 </style>
 </head>
 <body data-page-node-id="NTv3PgMiZIpDoXZDaJnpKF">
@@ -1400,6 +3494,15 @@ background-image:radial-gradient(rgba(255,243,228,.05) 1px,transparent 1px);back
 <div class="egg-card roster-card">
 <h2 class="roster-title" id="rosterTitle">快速点名</h2>
 <p class="roster-desc" id="rosterDesc">勾选应到同学，未勾选的同学会登记为全天请假。</p>
+<div class="roster-group-bar" id="rosterGroupBar">
+<div class="rg-bar-top"><span class="rg-bar-label">快捷组</span><button class="btn ghost tiny" type="button" data-act="rosterGroupManage">管理分组</button></div>
+<div class="rg-chips" id="rosterGroupChips"></div>
+<div class="rg-editor" id="rosterGroupEditor">
+<div class="rg-edit-row"><input type="text" class="rg-name" id="rgName" maxlength="20" placeholder="分组名称，如：第一组" autocomplete="off"><button class="btn tiny" type="button" data-act="rosterGroupSave">保存</button><button class="btn ghost tiny" type="button" data-act="rosterGroupDel">删除</button><button class="btn ghost tiny" type="button" data-act="rosterGroupCancel">取消</button></div>
+<p class="rg-edit-tip">勾选该组成员（可多选，一个同学也可在多个组里）</p>
+<div class="rg-members" id="rgMembers"></div>
+</div>
+</div>
 <input class="roster-search" type="text" id="rosterSearch" placeholder="搜索姓名…" autocomplete="off">
 <div class="roster-list" id="rosterList"></div>
 <div class="roster-tools">
@@ -1595,6 +3698,14 @@ function homeworkVisibleOn(h, date){
  return h.date <= date && end >= date;
 }
 var CHANGELOG = [
+{ date:"2026-12-05", ver:"v1.21.1", title:"自动截止日期、快捷分组、时钟红灯、显示模式全屏与主题皮肤", items:[
+"设置页「作业时间」下方新增「自动添加截止日期」开关：打开后，布置作业时若没有手动选截止日期，系统会把截止日自动设为「下一个上课日的前一天」（第二天有课则就是第二天）。例如周六有课、周日无课：周六布置的作业若没填截止日期，会自动记为周日截止。手动选过截止日期的作业不受影响，跨天后也会按同一规则补齐。",
+"应到点名新增「快捷组」：可在应到名单上方「管理分组」里新建分组、命名并勾选成员（一个同学可以同时在多个分组里）。点分组名字即可快速勾选该组全部成员，再点保存即可。分组只在「应到」点名界面显示，实到界面不显示，数据随班级数据一起云端同步。",
+"全屏时钟左上角指示灯可点击切换：黄灯为正常计时，红灯为「偷懒模式」（界面上不做任何提示）。红灯时计时器每 1 秒真实时间只走 0.99 秒，即每一秒都悄悄多出 0.01 秒；黄灯恢复正常。计时进行中点击不生效，只有在未开始或计时结束后才能切换；开跑时锁定的模式本轮不变。",
+"进入显示模式（班级大屏）时自动请求浏览器全屏，退出显示模式时自动退出全屏；按 Esc / F11 手动退出全屏时也会自动退出显示模式，避免界面卡在全屏布局。",
+"合并主题皮肤：新增「Lolia」「MD Expressive」两套主题色与「浅色 / 深色」深浅模式开关（设置页「显示与字体」），深色模式对全部主题可用；原五个主题（暖橙、薄荷、海盐蓝、樱花粉、暮紫）保留，经典主题的深色为中性暗色。本次只合并主题色与深浅色相关内容，未改动其它功能。",
+"README.md 同步本次迭代记录。"
+]},
 { date:"2026-12-05", ver:"v1.21", title:"权限合并、作业日期逻辑、显示模式与安全加固", items:[
 "班级大屏可在今日总览与请假页直接修改应到 / 实到：点名权限统一由「请假登记」权限控制，管理员与班级大屏都可点名，访客仍只读。",
 "设置页「身份与权限」合并为单个界面：左上角下拉框选择「访客」或「班级大屏」，下方只显示所选身份的权限复选框，两个身份共用同一个保存按钮，节省纵向空间。",
@@ -2116,13 +4227,21 @@ localBackupRetry = setTimeout(function(){ localBackupRetry = null; pushLocalBack
 }
 /* 本地显示偏好：字号、显示模式字号、自动滚动 */
 /* 显示设置仅保存在本机，不随 settings 同步 */
-var DEFAULT_UI_PREFS = { theme:"warm", fontScale:1, displayFontScale:1, remindFontScale:1, scrollOn:false, scrollSpeed:24 };
+var DEFAULT_UI_PREFS = { theme:"warm", mode:"light", fontScale:1, displayFontScale:1, remindFontScale:1, scrollOn:false, scrollSpeed:24 };
 var UI_THEMES = [
 { key:"warm", name:"暖橙" },
 { key:"mint", name:"薄荷" },
 { key:"sky", name:"海盐蓝" },
 { key:"rose", name:"樱花粉" },
-{ key:"violet", name:"暮紫" }
+{ key:"violet", name:"暮紫" },
+{ key:"lolia", name:"Lolia" },
+{ key:"m3", name:"MD Expressive" }
+];
+/* 新皮肤主题：由 body[data-skin] / body[data-mode] 驱动，旧主题为 legacy 皮肤 */
+var SKIN_THEMES = { lolia:1, m3:1 };
+var UI_MODES = [
+{ key:"light", name:"浅色" },
+{ key:"dark", name:"深色" }
 ];
 var UI_PREFS_KEY = "gaoer3_ui_prefs_v1";
 var uiPrefs = Object.assign({}, DEFAULT_UI_PREFS);
@@ -2130,6 +4249,7 @@ function normalizeUiPrefs(p){
 p = p && typeof p === "object" ? p : {};
 var out = Object.assign({}, DEFAULT_UI_PREFS);
 out.theme = UI_THEMES.some(function(t){ return t.key === p.theme; }) ? p.theme : "warm";
+out.mode = (p.mode === "dark") ? "dark" : "light";
 out.fontScale = Math.min(2.2, Math.max(0.6, Number(p.fontScale) || 1));
 out.displayFontScale = Math.min(2.2, Math.max(0.6, Number(p.displayFontScale) || 1));
 out.remindFontScale = Math.min(2.2, Math.max(0.6, Number(p.remindFontScale) || 1));
@@ -2162,6 +4282,15 @@ document.documentElement.style.setProperty("--dfs", String(uiPrefs.displayFontSc
 document.documentElement.style.setProperty("--rfs", String(uiPrefs.remindFontScale));
 document.body.classList.remove("theme-warm","theme-mint","theme-sky","theme-rose","theme-violet");
 document.body.classList.add("theme-" + (uiPrefs.theme || "warm"));
+/* 新皮肤（Lolia / MD Expressive）走 data-skin + data-mode；旧五主题走 legacy 皮肤，仅深色时挂载 */
+var skin = SKIN_THEMES[uiPrefs.theme] ? uiPrefs.theme : "legacy";
+var mode = (uiPrefs.mode === "dark") ? "dark" : "light";
+var roots = [document.documentElement, document.body];
+if(!SKIN_THEMES[uiPrefs.theme] && mode !== "dark"){
+for(var ri=0;ri<roots.length;ri++){ roots[ri].removeAttribute("data-skin"); roots[ri].removeAttribute("data-mode"); }
+} else {
+for(var rj=0;rj<roots.length;rj++){ roots[rj].setAttribute("data-skin", skin); roots[rj].setAttribute("data-mode", mode); }
+}
 } catch(e){}
 }
 /* 自动云同步偏好：智能同步 / 本地覆盖 / 云端覆盖 */
@@ -2255,6 +4384,7 @@ return {
 settings: { className:"高三(4)班", classShort:"4", examDate:"2027-06-07", classSize:0, adminPassword:"123", homeworkDateMode:"due", eggText:DEFAULT_EGG_TEXT, guestPerms:Object.assign({}, DEFAULT_GUEST_PERMS), screenPerms:Object.assign({}, DEFAULT_SCREEN_PERMS), screenPasswordEnabled:false, screenPassword:"", rosterVersion:ROSTER_VERSION, birthdayVersion:BIRTHDAY_VERSION },
 homeworks: [], birthdays: defaultStudents(), teachers: [], links: defaultLinks(), leaves: [], reminders: [], messages: [], issues: [], swaps: [],
 expected: {},
+rosterGroups: [],
 favorites: [], archive: {}, quotes: defaultQuotes(),
 quoteState: { date:"", index:0, manual:-1 }
 };
@@ -2270,11 +4400,12 @@ obj.settings.screenPerms = Object.assign({}, DEFAULT_SCREEN_PERMS, obj.settings.
 obj.settings.screenPasswordEnabled = !!obj.settings.screenPasswordEnabled;
 obj.settings.screenPassword = obj.settings.screenPassword || "";
 obj.settings.studentsLocked = !!obj.settings.studentsLocked;
+obj.settings.autoHwDue = !!obj.settings.autoHwDue;   /* 自动添加截止日期：第二天无课时截止日顺延到下一个上课日前一天 */
 if(!obj.settings.className || obj.settings.className.indexOf("\u9ad8\u4e8c") === 0){
 obj.settings.className = "高三(4)班";
 }
 if(!obj.settings.classShort || obj.settings.classShort === "3") obj.settings.classShort = "4";
-["homeworks","birthdays","leaves","reminders","messages","favorites","teachers","issues","swaps"].forEach(function(k){
+["homeworks","birthdays","leaves","reminders","messages","favorites","teachers","issues","swaps","rosterGroups"].forEach(function(k){
 obj[k] = Array.isArray(obj[k]) ? obj[k] : [];
 });
 if(!Array.isArray(obj.links)) obj.links = defaultLinks();
@@ -2295,10 +4426,24 @@ l.url = String(l.url || "").trim();
 if(l.url && !/^https?:\/\//i.test(l.url)) l.url = "https://" + l.url;
 });
 obj.links = obj.links.filter(function(l){ return !!l.name && /^https?:\/\//i.test(l.url); });
+obj.homeworks.forEach(function(h){
+if(!h || typeof h !== "object") return;
+h.duePicked = !!h.duePicked;  /* 是否手动勾选过截止日期；false 表示可用「自动截止」规则 */
+if(!h.due) h.due = h.date || "";
+});
 if(!obj.expected || typeof obj.expected !== "object" || Array.isArray(obj.expected)) obj.expected = {};
 Object.keys(obj.expected).forEach(function(d){
 if(!Array.isArray(obj.expected[d])) delete obj.expected[d];
 });
+/* 应到点名快捷组：{id,name,members:[学生id,...]}，一个成员可属于多个组 */
+obj.rosterGroups = obj.rosterGroups.filter(function(g){ return g && typeof g === "object"; });
+obj.rosterGroups.forEach(function(g, i){
+if(!g.id) g.id = "rg_" + (i + 1) + "_" + uid();
+g.name = String(g.name || "").trim();
+g.members = Array.isArray(g.members) ? g.members.filter(function(id){ return !!id; }).map(String) : [];
+g.createdAt = Number(g.createdAt) || Date.now();
+});
+obj.rosterGroups = obj.rosterGroups.filter(function(g){ return !!g.name; });
 if(!hadRoster) applyRoster(obj);
 obj.birthdays.forEach(function(b, i){
 if(!b.id) b.id = "stu_" + (i + 1);
@@ -3666,11 +5811,18 @@ updateTimetableNow();
 }
 
 var lastTopMinute = "";
+var lastAutoDueDay = "";   /* 自动截止：记录上次按天重算的日期，跨天时刷新一次 */
 function tickClock(){
 var now = new Date();
 var mk = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+" "+pad(now.getHours())+":"+pad(now.getMinutes());
 if(mk !== lastTopMinute){ lastTopMinute = mk; renderTop(); }
 updateHomeClock();
+var td = todayStr();
+if(store && store.settings && store.settings.autoHwDue && lastAutoDueDay !== td){
+lastAutoDueDay = td;
+applyAutoHwDueForToday();
+commit();
+}
 if(store && store.quoteState.date !== todayStr()) renderPage();
 }
 function startHomeClock(){
@@ -3749,6 +5901,41 @@ function nextTeachingDate(){
 var d = new Date();
 while(d.getDay() === 0) d.setDate(d.getDate() + 1);
 return todayStr(d);
+}
+/* 是否上课日（课表里当天有课才算） */
+function isTeachingDate(dateStr){
+var d = parseDate(dateStr);
+if(!d) return false;
+return !!(TIMETABLE[d.getDay()] && TIMETABLE[d.getDay()].length);
+}
+/* 从某天之后找下一个上课日 */
+function nextTeachingDateAfter(dateStr){
+var d = parseDate(dateStr);
+if(!d) return "";
+for(var i = 1; i <= 20; i++){
+var nd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+if(TIMETABLE[nd.getDay()] && TIMETABLE[nd.getDay()].length) return todayStr(nd);
+}
+return "";
+}
+/* 自动截止日期：第二天无课时，截止日取「下一个上课日的前一天」 */
+function autoHomeworkDue(dateStr){
+var d = dateStr || todayStr();
+var pd = parseDate(d);
+if(!pd) return d;
+var tomorrow = todayStr(new Date(pd.getFullYear(), pd.getMonth(), pd.getDate() + 1));
+if(isTeachingDate(tomorrow)) return d;
+var nt = nextTeachingDateAfter(d);
+if(!nt) return d;
+return shiftDateStr(nt, -1);
+}
+/* 把还没手动选截止日期的作业按「自动截止」规则重算一遍（不覆盖手动勾选的日期） */
+function applyAutoHwDueForToday(){
+store.homeworks.forEach(function(h){
+if(!h || !h.date) return;
+if(h.duePicked) return;
+h.due = autoHomeworkDue(h.date);
+});
 }
 function periodOptionsHtml(dateStr, selected){
 var d = parseDate(dateStr);
@@ -4433,12 +6620,12 @@ return (boardDisplay ? toolsHtml : headHtml)
 +   renderBoardCalendar()
 +   '<section class="card area-remind mini">'
 +     '<div class="card-hd"><div class="ico sun">🔔</div><h2>每日提醒</h2><span class="spacer"></span>'
-+       '<a href="#/remind" style="font-size:11px;color:#cf9526;font-weight:800;text-decoration:none">'+(canRemind ? '管理 ›' : '查看 ›')+'</a></div>'
++       '<a href="#/remind" style="font-size:11px;color:var(--sk-warn,#cf9526);font-weight:800;text-decoration:none">'+(canRemind ? '管理 ›' : '查看 ›')+'</a></div>'
 +     remHtml
 +   '</section>'
 +   '<section class="card area-leave mini">'
 +     '<div class="card-hd"><div class="ico mint">🌿</div><h2>请假</h2><span class="spacer"></span>'
-+       '<a href="#/leave" style="font-size:11px;color:#1f9d7d;font-weight:800;text-decoration:none">登记 ›</a></div>'
++       '<a href="#/leave" style="font-size:11px;color:var(--sk-ok,#1f9d7d);font-weight:800;text-decoration:none">登记 ›</a></div>'
 +     leaveHtml
 +   '</section>'
 + '</div>';
@@ -4558,6 +6745,99 @@ else boxes[i].checked = !boxes[i].checked;
 }
 updateRosterCount();
 }
+/* ===== 应到点名 · 快捷组（仅应到名单界面可用） ===== */
+var rosterGroupEditId = "";
+function rosterGroupChipsHtml(){
+var groups = store.rosterGroups || [];
+if(!groups.length) return '<span class="rg-empty">还没有分组，点右侧「管理分组」新建一个。</span>';
+return groups.map(function(g){
+var n = (g.members || []).length;
+return '<button class="rg-chip" type="button" data-act="rosterGroupPick" data-id="'+esc(g.id)+'">'+esc(g.name)+'<b>'+n+'</b></button>';
+}).join("");
+}
+function rosterGroupMembersHtml(group){
+var set = {};
+((group && group.members) || []).forEach(function(id){ set[id] = true; });
+if(!studentSorted().length) return '<span class="rg-empty">学生档案为空，请先去设置添加学生。</span>';
+return studentSorted().map(function(b){
+return '<label class="rg-member"><input type="checkbox" value="'+esc(b.id)+'"'+(set[b.id]?' checked':'')+'><span>'+esc(b.name)+'</span></label>';
+}).join("");
+}
+function renderRosterGroups(){
+var chips = $("rosterGroupChips");
+if(chips) chips.innerHTML = rosterGroupChipsHtml();
+}
+function openRosterGroupEditor(id){
+var g = null;
+(store.rosterGroups || []).forEach(function(x){ if(x.id === id) g = x; });
+rosterGroupEditId = g ? g.id : "";
+var bar = $("rosterGroupBar");
+if(bar) bar.classList.add("editing");
+var nm = $("rgName");
+if(nm) nm.value = g ? g.name : "";
+var box = $("rgMembers");
+if(box) box.innerHTML = rosterGroupMembersHtml(g);
+setTimeout(function(){ if(nm) nm.focus(); }, 60);
+}
+function closeRosterGroupEditor(){
+rosterGroupEditId = "";
+var bar = $("rosterGroupBar");
+if(bar) bar.classList.remove("editing");
+}
+function rosterGroupPick(id){
+var bar = $("rosterGroupBar");
+/* 管理分组状态下：点击分组 = 载入编辑器修改；普通状态下：点击分组 = 快速勾选组成员 */
+if(bar && bar.classList.contains("editing")){ openRosterGroupEditor(id); return; }
+var g = null;
+(store.rosterGroups || []).forEach(function(x){ if(x.id === id) g = x; });
+if(!g) return;
+var set = {};
+(g.members || []).forEach(function(m){ set[m] = true; });
+var boxes = document.querySelectorAll("#rosterList input[type=checkbox]");
+var n = 0;
+for(var i=0;i<boxes.length;i++){
+if(set[boxes[i].value]){ boxes[i].checked = true; n++; }
+}
+updateRosterCount();
+toast("已勾选「" + g.name + "」" + n + " 人", "👥");
+}
+function rosterGroupSave(){
+var nm = $("rgName");
+var name = nm ? String(nm.value || "").trim() : "";
+if(!name){ toast("先给分组起个名字", "✏️"); if(nm) nm.focus(); return; }
+var boxes = document.querySelectorAll("#rgMembers input[type=checkbox]");
+var members = [];
+for(var i=0;i<boxes.length;i++){ if(boxes[i].checked) members.push(boxes[i].value); }
+if(!members.length){ toast("请至少勾选一名成员", "👥"); return; }
+var hit = null;
+(store.rosterGroups || []).forEach(function(g){ if(g.id === rosterGroupEditId) hit = g; });
+if(hit){ hit.name = name; hit.members = members; }
+else { store.rosterGroups.push({ id:uid(), name:name, members:members, createdAt:Date.now() }); }
+commit();
+closeRosterGroupEditor();
+renderRosterGroups();
+toast("分组已保存", "👥");
+}
+function rosterGroupDel(){
+if(!rosterGroupEditId){ toast("先选一个分组再删除", "👥"); return; }
+var hit = null;
+(store.rosterGroups || []).forEach(function(g){ if(g.id === rosterGroupEditId) hit = g; });
+if(!hit) return;
+if(!window.confirm("删除分组「" + hit.name + "」？组员档案不会被删除。")) return;
+store.rosterGroups = store.rosterGroups.filter(function(g){ return g.id !== rosterGroupEditId; });
+commit();
+closeRosterGroupEditor();
+renderRosterGroups();
+toast("分组已删除", "🗑️");
+}
+function renderRosterGroupUi(){
+var bar = $("rosterGroupBar");
+if(!bar) return;
+bar.style.display = rosterMode === "expected" ? "" : "none";
+rosterGroupEditId = "";
+bar.classList.remove("editing");
+renderRosterGroups();
+}
 function rosterListHtml(){
 var date = rosterDate || todayStr();
 var expected = expectedIds(date);
@@ -4593,6 +6873,7 @@ $("rosterDesc").textContent = isExpected
 $("rosterSearch").value = "";
 $("rosterList").innerHTML = rosterListHtml();
 updateRosterCount();
+renderRosterGroupUi();
 $("rosterMask").classList.add("show");
 setTimeout(function(){ if($("rosterSearch")) $("rosterSearch").focus(); }, 60);
 }
@@ -5536,9 +7817,12 @@ var permCard = '<section class="card perm-card" style="margin-top:16px">'
 var displayCard = '<section class="card" style="margin-top:16px">'
 +   '<div class="card-hd"><div class="ico purple">🔠</div><h2>显示与字体</h2><span class="sub">仅本机</span></div>'
 +   '<div class="pref-grid">'
-+     '<div class="pref-row"><label>主题色</label><div class="pref-line">'
++     '<div class="pref-row"><label>主题</label><div class="pref-line">'
 +       '<select id="themeSel" style="flex:1">'+UI_THEMES.map(function(t){ return '<option value="'+t.key+'"'+(uiPrefs.theme===t.key?' selected':'')+'>'+t.name+'</option>'; }).join("")+'</select>'
 +       '<span class="pref-val" id="themeVal">'+esc((UI_THEMES.filter(function(t){return t.key===uiPrefs.theme;})[0]||UI_THEMES[0]).name)+'</span></div></div>'
++     '<div class="pref-row"><label>深浅模式</label><div class="pref-line">'
++       '<select id="modeSel" style="flex:1">'+UI_MODES.map(function(m){ return '<option value="'+m.key+'"'+(uiPrefs.mode===m.key?' selected':'')+'>'+m.name+'</option>'; }).join("")+'</select>'
++       '<span class="pref-val" id="modeVal">'+esc((UI_MODES.filter(function(m){return m.key===uiPrefs.mode;})[0]||UI_MODES[0]).name)+'</span></div></div>'
 +     '<div class="pref-row"><label>全局字号</label><div class="pref-line">'
 +       '<input type="range" id="fontScale" min="0.6" max="2.2" step="0.05" value="'+uiPrefs.fontScale+'">'
 +       '<span class="pref-val" id="fontScaleVal">'+Math.round(uiPrefs.fontScale*100)+'%</span></div></div>'
@@ -5553,7 +7837,7 @@ var displayCard = '<section class="card" style="margin-top:16px">'
 +       '<input type="range" id="scrollSpeed" min="4" max="100" step="2" value="'+uiPrefs.scrollSpeed+'">'
 +       '<span class="pref-val" id="scrollSpeedVal">'+uiPrefs.scrollSpeed+' px/s</span></div></div>'
 +   '</div>'
-+   '<p class="pref-note">显示模式字号只在「今日总览 · 显示模式」生效；自动滚动用于内容超出单屏的栏目。数据备份与云同步已移至「开发」分栏。</p>'
++   '<p class="pref-note">主题选「Lolia」或「MD Expressive」时生效；深浅模式对全部主题可用（暖橙等经典主题的深色为中性暗色）。显示模式字号只在「今日总览 · 显示模式」生效；自动滚动用于内容超出单屏的栏目。数据备份与云同步已移至「开发」分栏。</p>'
 + '</section>';
 return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</div><div><h1>设置</h1><p>'+(canSet?"班级信息、档案与权限":(canStudents?roleLabel()+" · 可修改学生档案":roleLabel()+" · 设置只读"))+'</p></div></div>'
 + note
@@ -5572,6 +7856,10 @@ return '<div class="page-hd"><div class="ico orange" data-egg-edit="1">⚙️</d
 +         '<option value="submit"'+(homeworkMode()==="submit"?' selected':'')+'>显示提交日期</option>'
 +       '</select>'
 +       '<p class="pref-desc">无论选哪种，填写的日期都表示“截止日”，作业都会一直显示到截止日当天（不会显示到提交日）。区别只在标签：显示截止日期时标签写“截止 12月5日”；显示提交日期时标签写提交日，即截止日的后一天“提交 12月6日”（自动加 1 天）。此选项只影响标签显示，不改变每日提醒的计算方式。</p>'
++     '</div>'
++     '<div><label class="fl">自动添加截止日期</label>'
++       '<label class="pref-check" style="display:flex;align-items:center;gap:7px"><input type="checkbox" id="setAutoHwDue"'+(store.settings.autoHwDue?' checked':'')+dis+'> 第二天没有课时自动顺延截止日</label>'
++       '<p class="pref-desc">打开后，布置作业时如果没勾选截止日期，系统会自动把截止日期设为「下一个上课日的前一天」。例如周六有课、周日无课：周六布置的作业若没填截止日期，会自动记为周日截止。手动勾选过截止日期的作业不受影响。</p>'
 +     '</div>'
 +   '</div>'
 +   (canSet ? '<button class="btn" data-act="saveSet" style="margin-top:12px">保存设置</button>' : '')
@@ -5609,7 +7897,7 @@ var dataBtns = '<button class="btn ghost tiny" data-act="export">导出全部数
 + (canSet
 ? '<button class="btn ghost tiny" data-act="import">导入数据</button>'
 + '<button class="btn ghost tiny" data-act="sample">载入示例数据</button>'
-+ '<button class="btn ghost tiny" data-act="reset" style="color:#d9697a;border-color:#f6d6da">清空全部</button>'
++ '<button class="btn ghost tiny" data-act="reset" style="color:var(--sk-danger,#d9697a);border-color:var(--sk-line,#f6d6da)">清空全部</button>'
 : '');
 var syncCard = '<section class="card sync-card">'
 +   '<div class="card-hd"><div class="ico blue">🔄</div><h2>同步设置</h2><span class="sub">数据备份 · 选择同步</span></div>'
@@ -5643,7 +7931,7 @@ var syncCard = '<section class="card sync-card">'
 +     '</select></div>'
 +   '</div>'
 +   '<p style="font-size:calc(11.5px * var(--fs));color:#a3949a;font-weight:600;margin:12px 0 0;line-height:1.8">'
-+   '已归档 <b style="color:#c06a4a">'+Object.keys(store.archive).length+' 天</b>　·　'
++   '已归档 <b style="color:var(--t-accent)">'+Object.keys(store.archive).length+' 天</b>　·　'
 +   '作业 '+store.homeworks.length+' 条　·　请假 '+store.leaves.length+' 条　·　提醒 '+store.reminders.length+' 条　·　留言 '+store.messages.length+' 条'
 +   '</p>'
 + '</section>';
@@ -5980,6 +8268,15 @@ if(v){ var hit = UI_THEMES.filter(function(t){ return t.key === uiPrefs.theme; }
 applyUiPrefs(); saveUiPrefs();
 });
 }
+var md = $("modeSel");
+if(md){
+md.addEventListener("change", function(){
+uiPrefs.mode = md.value === "dark" ? "dark" : "light";
+var v = $("modeVal");
+if(v){ var hitm = UI_MODES.filter(function(m){ return m.key === uiPrefs.mode; })[0]; v.textContent = hitm ? hitm.name : "浅色"; }
+applyUiPrefs(); saveUiPrefs();
+});
+}
 var fs = $("fontScale");
 if(fs){
 fs.addEventListener("input", function(){
@@ -6032,11 +8329,15 @@ renderPage();
 }
 }
 /* ================= 动作 ================= */
-function pushHomework(sub, title, minutes, due){
+function pushHomework(sub, title, minutes, due, duePicked){
 var now = new Date();
+var d0 = todayStr();
+var autoOn = !!(store.settings && store.settings.autoHwDue);
+var picked = !!duePicked;
+var finalDue = picked ? (due || d0) : (autoOn ? autoHomeworkDue(d0) : (due || d0));
 store.homeworks.push({
 id:uid(), subject:sub, title:title, note:"",
-done:false, date:todayStr(), due: due || todayStr(), minutes: minutes || "",
+done:false, date:d0, due: finalDue, duePicked: picked, minutes: minutes || "",
 created:now.getTime(), createdLabel:(now.getMonth()+1)+"/"+now.getDate()+" 布置"
 });
 }
@@ -6056,12 +8357,14 @@ if(n > 600) n = 600;
 minutes = n;
 }
 var due = todayStr();
+var duePicked = false;
 var chk = $("hwAddDueChk"), dueEl = $("hwAddDue");
 if(chk && chk.checked){
 due = (dueEl && dueEl.value) ? dueEl.value : todayStr();
 if(due < todayStr()) due = todayStr();
+duePicked = true;
 }
-pushHomework(hwAddSubject, v, minutes, due);
+pushHomework(hwAddSubject, v, minutes, due, duePicked);
 commit();
 renderPage();
 toast(hwAddSubject + " 加了一条", "📚");
@@ -6760,6 +9063,7 @@ case "toggleBoardDisplay":
 boardDisplay = !boardDisplay;
 if(!boardDisplay) boardHwLayout = "list";
 renderPage();
+if(boardDisplay) boardFsEnter(); else boardFsExit();
 break;
 case "toggleBoardHwLayout":
 boardHwLayout = boardHwLayout === "cards" ? "list" : "cards";
@@ -6862,6 +9166,21 @@ break;
 case "rosterSave":
 rosterSave();
 break;
+case "rosterGroupManage":
+openRosterGroupEditor("");
+break;
+case "rosterGroupPick":
+rosterGroupPick(el.getAttribute("data-id"));
+break;
+case "rosterGroupSave":
+rosterGroupSave();
+break;
+case "rosterGroupDel":
+rosterGroupDel();
+break;
+case "rosterGroupCancel":
+closeRosterGroupEditor();
+break;
 case "saveSet":
 if(!canEdit("settings")) break;
 var cn = $("setClass"), ex = $("setExam");
@@ -6870,6 +9189,9 @@ store.settings.classShort = String(store.settings.className||"").replace(/[^0-9]
 if(ex && ex.value) store.settings.examDate = ex.value;
 var hm = $("setHwDateMode");
 if(hm) store.settings.homeworkDateMode = hm.value === "submit" ? "submit" : "due";
+var au = $("setAutoHwDue");
+if(au) store.settings.autoHwDue = !!au.checked;
+if(store.settings.autoHwDue) applyAutoHwDueForToday();
 saveStore();
 renderTop();
 renderPage();
@@ -6973,8 +9295,8 @@ if(store.quoteState.date !== todayStr()) renderPage();
 }
 
 /* ================= 全屏时钟 + 倒计时 ================= */
-var FC = { open:false, sound:true, audio:null, master:null, alarmBus:null, alarmUntil:0, tickId:null,
-timer:{ label:"", totalMs:0, endAt:0, remainMs:0, running:false, finished:false } };
+var FC = { open:false, sound:true, lazy:false, audio:null, master:null, alarmBus:null, alarmUntil:0, tickId:null,
+timer:{ label:"", totalMs:0, startAt:0, startLeft:0, factor:1, endAt:0, remainMs:0, running:false, finished:false } };
 var FC_KEY = "gaoer3_fullclock_v1";
 try {
 var rawFC = window.localStorage.getItem(FC_KEY);
@@ -6982,13 +9304,22 @@ if(rawFC){
 var pFC = JSON.parse(rawFC);
 if(pFC && typeof pFC === "object"){
 FC.sound = pFC.sound !== false;
+FC.lazy = !!pFC.lazy;
 if(pFC.timer && typeof pFC.timer === "object"){
 FC.timer.label = String(pFC.timer.label || "");
 FC.timer.totalMs = Math.max(0, Number(pFC.timer.totalMs) || 0);
+FC.timer.startAt = Number(pFC.timer.startAt) || 0;
+FC.timer.startLeft = Math.max(0, Number(pFC.timer.startLeft) || 0);
+FC.timer.factor = Number(pFC.timer.factor) || 1;
 FC.timer.endAt = Number(pFC.timer.endAt) || 0;
 FC.timer.remainMs = Math.max(0, Number(pFC.timer.remainMs) || 0);
 FC.timer.running = !!pFC.timer.running && FC.timer.endAt > 0;
 FC.timer.finished = !!pFC.timer.finished;
+/* 旧版本数据没有 startAt，用 endAt/remainMs 反推一个等价起点 */
+if(FC.timer.running && !FC.timer.startAt){
+FC.timer.startLeft = FC.timer.remainMs;
+FC.timer.startAt = Date.now();
+}
 if(FC.timer.running && FC.timer.endAt <= Date.now()){
 FC.timer.running = false; FC.timer.finished = true; FC.timer.remainMs = 0;
 }
@@ -6997,7 +9328,24 @@ FC.timer.running = false; FC.timer.finished = true; FC.timer.remainMs = 0;
 }
 } catch(e){}
 function fcSave(){
-try { window.localStorage.setItem(FC_KEY, JSON.stringify({ sound:FC.sound, timer:FC.timer })); } catch(e){}
+try { window.localStorage.setItem(FC_KEY, JSON.stringify({ sound:FC.sound, lazy:FC.lazy, timer:FC.timer })); } catch(e){}
+}
+/* 红灯「偷懒模式」时，现实里每 1 秒只扣 0.99 秒（相当于计时器每秒多 0.01 秒）。黄灯时倍率固定为 1。 */
+function fcFactorNow(){ return FC.lazy ? 1/1.01 : 1; }
+/* 记录一次起跑：后续有效流逝时间按 factor 累积，切换灯不打断正在跑的计时 */
+function fcMarkRun(startRemainMs){
+var T = FC.timer;
+T.startAt = Date.now();
+T.startLeft = Math.max(0, Number(startRemainMs) || 0);
+T.factor = fcFactorNow();
+T.endAt = T.startAt + Math.round(T.startLeft / T.factor);
+}
+function fcRemainNow(now){
+var T = FC.timer;
+if(!T.running) return Math.max(0, T.remainMs);
+var elapsed = Math.max(0, (now || Date.now()) - (T.startAt || Date.now()));
+var used = elapsed * (Number(T.factor) || 1);
+return Math.max(0, (Number(T.startLeft) || 0) - used);
 }
 function fcBjNow(){ return Date.now() + 8*3600000; }
 function fcFmt(ms){
@@ -7089,7 +9437,7 @@ function fcToggleRun(){
 var T = FC.timer;
 fcStopAlarm();
 if(T.running){
-T.remainMs = Math.max(0, T.endAt - Date.now());
+T.remainMs = fcRemainNow();
 T.running = false;
 fcSave(); fcTick();
 return;
@@ -7100,7 +9448,7 @@ if(ms <= 0){ toast("先设置一个大于 0 的时间", "⏱"); return; }
 T.totalMs = ms; T.remainMs = ms;
 }
 T.finished = false;
-T.endAt = Date.now() + T.remainMs;
+fcMarkRun(T.remainMs);
 T.running = true;
 fcEnsureAudio(); fcBeep(1175, 0.09, 0, 0.12);
 fcSave(); fcTick();
@@ -7109,7 +9457,9 @@ function fcAddMinute(){
 var T = FC.timer;
 fcStopAlarm();
 T.totalMs += 60000;
-if(T.running) T.endAt += 60000; else T.remainMs += 60000;
+var left = (T.running ? fcRemainNow() : T.remainMs) + 60000;
+T.remainMs = left;
+if(T.running) fcMarkRun(left);
 T.finished = false;
 fcSave(); fcSyncInputs(); fcTick();
 }
@@ -7127,7 +9477,7 @@ fcStopAlarm();
 T.finished = false;
 T.remainMs = T.totalMs || fcReadInputs();
 if(!T.totalMs) T.totalMs = T.remainMs;
-T.endAt = Date.now() + T.remainMs;
+fcMarkRun(T.remainMs);
 T.running = true;
 fcEnsureAudio(); fcBeep(1175, 0.09, 0, 0.12);
 fcSave(); fcSyncInputs(); fcTick();
@@ -7138,7 +9488,7 @@ var T = FC.timer;
 fcStopAlarm();
 T.totalMs = min*60000; T.remainMs = T.totalMs;
 T.finished = false;
-T.endAt = Date.now() + T.remainMs;
+fcMarkRun(T.remainMs);
 T.running = true;
 fcEnsureAudio(); fcBeep(1175, 0.09, 0, 0.12);
 fcSave(); fcSyncInputs(); fcTick();
@@ -7149,6 +9499,18 @@ fcEnsureAudio();
 if(FC.master){ try { FC.master.gain.value = FC.sound ? 1 : 0; } catch(e){} }
 if(FC.sound) fcBeep(1175, 0.09, 0, 0.12);
 fcSave(); fcSyncInputs();
+}
+/* 左上角指示灯：黄 = 正常，红 = 计时器每秒比标准时间多 0.01 秒。
+   计时进行中不允许切换（不影响已跑的这一轮），只有未开始 / 已结束 / 暂停时可切换。 */
+function fcToggleLamp(){
+if(FC.timer.running) return;
+FC.lazy = !FC.lazy;
+fcSave();
+fcSyncLamp();
+}
+function fcSyncLamp(){
+var d = $("fcLamp");
+if(d) d.classList.toggle("red", !!FC.lazy);
 }
 function fcBuild(){
 if($("fclockMask")) return;
@@ -7161,7 +9523,7 @@ return '<button type="button" data-min="'+m+'">'+m+' 分钟</button>';
 }).join("");
 el.innerHTML = '<div class="fclock-bg"></div>'
 + '<div class="fclock-top">'
-+   '<div class="fclock-brand"><span class="fclock-dot"></span><b id="fcClass">高三(4)班</b><span>全屏时钟</span></div>'
++   '<div class="fclock-brand"><button class="fclock-dot" id="fcLamp" type="button" title="点击切换黄灯/红灯"></button><b id="fcClass">高三(4)班</b><span>全屏时钟</span></div>'
 +   '<div class="fclock-status" id="fcStatus">…</div>'
 +   '<div class="fclock-actions">'
 +     '<button class="fclock-btn" id="fcSound" type="button">🔔 声音开</button>'
@@ -7203,6 +9565,7 @@ document.body.appendChild(el);
 if(FC.timer.totalMs <= 0 && !FC.timer.finished){ FC.timer.totalMs = FC.timer.remainMs = 600000; }
 $("fcExit").addEventListener("click", fcClose);
 $("fcSound").addEventListener("click", fcToggleSound);
+$("fcLamp").addEventListener("click", fcToggleLamp);
 $("fcStart").addEventListener("click", fcToggleRun);
 $("fcPlus").addEventListener("click", fcAddMinute);
 $("fcReset").addEventListener("click", fcResetTimer);
@@ -7224,6 +9587,7 @@ el.addEventListener("click", function(e){
 var p = e.target && e.target.closest ? e.target.closest("[data-min]") : null;
 if(p) fcPreset(parseInt(p.getAttribute("data-min"), 10) || 0);
 });
+fcSyncLamp();
 }
 function fcOpen(){
 fcBuild();
@@ -7260,7 +9624,7 @@ function fcTick(){
 var now = Date.now();
 var T = FC.timer;
 if(T.running){
-T.remainMs = Math.max(0, T.endAt - now);
+T.remainMs = fcRemainNow(now);
 if(T.remainMs <= 0){
 T.running = false; T.finished = true; T.remainMs = 0;
 fcAlarm(); fcSave();
@@ -7302,7 +9666,7 @@ if(tEl) tEl.textContent = "未设置";
 if(nEl) nEl.textContent = "还没有设置高考日期";
 if(gs) gs.style.display = "";
 }
-var remain = T.running ? Math.max(0, T.endAt - now) : T.remainMs;
+var remain = T.running ? fcRemainNow(now) : T.remainMs;
 fcSetTime("fcR", fcFmt(remain));
 if($("fcTimerBar")) $("fcTimerBar").style.width = (T.totalMs > 0 ? Math.min(100, (1 - remain/T.totalMs)*100) : 0)+"%";
 var card = $("fcTimerCard");
@@ -7317,6 +9681,27 @@ sb.textContent = T.running ? "⏸ 暂停" : (remain > 0 && remain < T.totalMs &&
 sb.classList.toggle("primary", !T.running);
 }
 ["fcH","fcM","fcS"].forEach(function(id){ if($(id)) $(id).disabled = T.running; });
+fcSyncLamp();
+}
+/* ===== 显示模式 ⇄ 浏览器全屏（进入显示模式自动全屏，退出自动还原） ===== */
+function boardFsEnter(){
+try{
+var de = document.documentElement;
+var req = de.requestFullscreen || de.webkitRequestFullscreen;
+if(req && !document.fullscreenElement && !document.webkitFullscreenElement){
+var p = req.call(de);
+if(p && p.catch) p.catch(function(){});
+}
+}catch(e){}
+}
+function boardFsExit(){
+try{
+var ex = document.exitFullscreen || document.webkitExitFullscreen;
+if(ex && (document.fullscreenElement || document.webkitFullscreenElement)){
+var p = ex.call(document);
+if(p && p.catch) p.catch(function(){});
+}
+}catch(e){}
 }
 function initFullClock(){
 if(FC.tickId) return;
@@ -7334,7 +9719,14 @@ document.addEventListener("keydown", function(e){
 if(e.key === "Escape" && FC.open) fcClose();
 });
 function fcFsChange(){
-if(!document.fullscreenElement && !document.webkitFullscreenElement && FC.open) fcClose();
+var fs = document.fullscreenElement || document.webkitFullscreenElement;
+if(!fs && FC.open) fcClose();
+/* 显示模式：用户按 Esc / F11 退出全屏时，同步退出显示模式，避免界面卡在全屏布局 */
+if(!fs && !FC.open && boardDisplay){
+boardDisplay = false;
+boardHwLayout = "list";
+renderPage();
+}
 }
 document.addEventListener("fullscreenchange", fcFsChange);
 document.addEventListener("webkitfullscreenchange", fcFsChange);
