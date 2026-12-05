@@ -4,7 +4,23 @@
 
 - 在线访问：<https://ahhhhhn0Q932.github.io/g3-4/>
 - 代码仓库：<https://github.com/ahhhhhn0Q932/g3-4>
+- 客户端下载：<https://github.com/ahhhhhn0Q932/g3-4/releases>
 - 云端配置说明：[CLOUD_SETUP.md](CLOUD_SETUP.md)
+
+## 客户端（Windows / Android）
+
+网页版可打包成两端客户端，与网页共用同一份 `index.html`，功能完全一致：
+
+| 端 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows | `班级管理系统-Windows-v1.21.2.zip` | 解压双击 `ClassApp.exe`，单文件免安装；数据存在 exe 同级 `data\`，替换同级 `index.html` 即可热更新 |
+| Android | `班级管理系统-v1.21.2-debug.apk` | 安装需允许「安装未知来源应用」；含原生导出（写入系统「下载」）与沉浸式全屏桥接 |
+
+两端都从 GitHub Releases 下载：<https://github.com/ahhhhhn0Q932/g3-4/releases>
+
+- 同步方式与网页版相同，直连 Supabase；Windows 以 `http://127.0.0.1:<端口>` 为 origin，Android 以 `https://localhost` 为 origin，实测 CORS 均可用，无需中转。
+- Android 目前为 **debug 签名**（本机安全策略不允许生成 release keystore），可正常安装使用，但不能上架应用商店。
+- 客户端外壳工程与一键重建脚本在 `D:\client-build`（不在本仓库内），源码更新后执行 `build-all.ps1` 即可重出两端安装包。
 
 ---
 
@@ -196,6 +212,7 @@
 - 统计面板支持回看历史：在「本日 / 本周 / 本月」三档下，可用面板右上角的「‹ ›」一期一期往回翻（前一天 / 上一周 / 上一个月），「›」在最新一期时禁用，点「回到本期」即刻返回；回看时标题会标注「· 历史」「· 昨天」等，趋势图与趣味统计都按所选区间重新计算；「累计」档不显示翻页按钮。
 - 开发-维护页的用量账单新增「相对实际支出节省」金额（估算消耗减去实际支出 ¥39.16），并注明「目前实现可持续发展，不再消耗实际金额，此数据仅作参考」；账单数据更新为工作区内全部对话合计。
 - 网页新增两处客户端兼容分支（对浏览器/网页版行为完全无影响）：导出文件时若检测到 `window.ClassAppNative.saveText`，交给客户端写入系统「下载」目录（Android WebView 不支持 Blob 下载）；进入/退出全屏时钟与显示模式时若检测到 `window.ClassAppNative.setFullscreen`，调用原生沉浸式全屏（Android WebView 的 HTML5 全屏不可用）。
+- Windows 与 Android 客户端已发布在 GitHub Releases（Windows 单文件免安装 exe、Android debug 签名 APK），开发-维护页新增客户端发布提示与 Releases 入口，README 增加「客户端」章节。
 - README.md 同步本次迭代记录。
 
 ### v1.21.1 · 自动截止日期、快捷分组、时钟红灯、显示模式全屏与主题皮肤（2026-12-05）

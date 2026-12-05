@@ -754,7 +754,9 @@ border-radius:12px;background:#fffdfa;cursor:pointer;transition:.16s;
 .maint-notice+.maint-notice{margin-top:8px}
 .maint-notice.apology{background:#fff3f1;border-color:#f4cbc7;color:#a34f48}
 .maint-notice.recruit{background:#f2fbf7;border-color:#cdece1;color:#3f7d6b}
+.maint-notice.release{background:#f1f6ff;border-color:#cddcf6;color:#3f6299}
 .maint-notice b{font-weight:900;margin-right:4px}
+.maint-notice a.rel-link{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .repo-meta{flex:1;min-width:180px}
 .repo-meta b{display:block;font-size:calc(13px * var(--fs));color:#5d4a48}
 .repo-meta span{display:block;font-size:calc(11.5px * var(--fs));color:#a3949a;font-weight:600;margin-top:2px}
@@ -2592,6 +2594,11 @@ body[data-skin] .maint-notice.recruit{
   border-color:var(--sk-ok-soft);
   color:var(--sk-ink-2);
 }
+body[data-skin] .maint-notice.release{
+  background:var(--sk-surface-2);
+  border-color:var(--sk-accent-soft);
+  color:var(--sk-ink-2);
+}
 body[data-skin] .repo-meta b{
   color:var(--sk-ink);
 }
@@ -3750,6 +3757,7 @@ var CHANGELOG = [
 "班级统计支持回看历史：在「本日 / 本周 / 本月」三档下，面板右上角有「‹ ›」翻页按钮，可按当前档位一期一期往回翻（前一天 / 上一周 / 上一个月）；「›」在最新一期时自动禁用、不会翻到未来，回看时多出「回到本期」按钮可一键返回；切到「累计」档时翻页按钮隐藏，从历史区间切到其它档位会自动收敛到该档位的当期。回看时标题会标出区间并注明「· 历史」「· 昨天」等，趋势折线图与趣味统计都会按所选区间重新计算。",
 "开发-维护页的用量账单新增「相对实际支出节省」金额（估算消耗减去实际支出 ¥39.16），并注明「目前实现可持续发展，不再消耗实际金额，此数据仅作参考」；账单数据更新为工作区内全部对话合计。",
 "网页新增两处原生兼容分支（对浏览器/网页版行为无影响）：导出文件时若存在 `window.ClassAppNative.saveText` 则交给客户端写入系统「下载」目录（Android WebView 不支持 Blob 下载）；全屏时钟与显示模式切换时若存在 `window.ClassAppNative.setFullscreen` 则调用原生沉浸式全屏（Android WebView 的 HTML5 全屏不可用）。",
+"Windows 与 Android 客户端已发布在 GitHub Releases：Windows 为单文件免安装 exe（双击即用，数据在 exe 同级 data 目录，替换 index.html 即可热更新），Android 为 debug 签名 APK（内含原生下载与沉浸式全屏桥接）。开发-维护页新增客户端发布提示与 Releases 入口。",
 "README.md 同步本次迭代记录。"
 ]},
 { date:"2026-12-05", ver:"v1.21.1", title:"自动截止日期、快捷分组、时钟红灯、显示模式全屏与主题皮肤", items:[
@@ -8292,11 +8300,13 @@ return '<div class="cl-item">'
 }).join("");
 var maintCard = '<section class="card maint-card">'
 +   '<div class="card-hd"><div class="ico purple" data-egg-usage="1">🛠️</div><h2>维护</h2><span class="sub">更新日志 · 代码仓库</span></div>'
++   '<div class="maint-notice release"><b>客户端</b>Windows 与 Android 客户端现已发布在 GitHub Releases，可在下方仓库页「Releases」中下载；Windows 为单文件免安装 exe，Android 为 debug 签名 APK。</div>'
 +   '<div class="maint-notice apology"><b>致歉</b>因维护差错与服务器异常导致数据丢失，特此道歉</div>'
 +   '<div class="maint-notice recruit"><b>招募</b>现在招募有能力维护的人员，有意向者请加QQ群：1137173812</div>'
 +   '<div class="maint-repo" style="margin-top:8px">'
 +     '<div class="repo-meta"><b>GitHub 仓库</b><span>ahhhhhn0Q932/g3-4 · 源码、更新日志与部署</span></div>'
 +     '<a class="repo-link" href="'+esc(GITHUB_URL)+'" target="_blank" rel="noopener noreferrer">'+GITHUB_ICON+'<span>GitHub</span></a>'
++     '<a class="repo-link" href="'+esc(GITHUB_URL)+'/releases" target="_blank" rel="noopener noreferrer">'+GITHUB_ICON+'<span>Releases</span></a>'
 +   '</div>'
 +   '<div class="changelog">'+clHtml+'</div>'
 + '</section>';
